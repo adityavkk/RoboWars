@@ -22,7 +22,7 @@ M, CS = m.Manifold, m.CrossSection
 Q = 64  # circle quality
 
 # ---------- parameters ----------
-CLR = 0.3            # print clearance per side
+CLR = 0.6            # servo body clearance per side in pods, cradle and bracket windows (was 0.3: snug once printed)
 HORN_D = 24.0        # nominal disc horn (sets HUB_R only; the pocket below takes 24.0-25.5)
 HORN_T = 2.2         # pocket depth (keep under horn disc thickness)
 HORN_HOLE_R = 8.0    # nominal hole ring (the slots below take r 7-9.5)
@@ -39,7 +39,9 @@ TAB_HOLE = 2.2                     # pilot: the servo-bag tab screws self-tap in
 TAB_T = 2.5                        # servo mounting tab thickness
 SHAFT_C = SERVO_L / 2 - 10.2       # shaft offset from body center along length
 D_SHAFT, D_FLAT = 5.35, 3.65       # TT wheel D bore (5.4 dia, 3.7 across flat)
+STUB_D, STUB_FLAT = 5.2, 3.5       # adapter stub: slides into the wheel by hand (was 5.35 / 3.65, a press fit)
 M3 = 3.3
+M3_PIVOT = 3.6       # loose hole for the M3 pivot bolt (frame ear): the bolt slides through by hand
 EAR_DRIVE = 10.0     # flipper: inner face of horn ear, mm right of center
 EAR_PASSIVE = 50.0   # flipper: inner face of bolt ear, mm left of center
 FLIP_SHAFT_H = 18.0  # flip hinge height above the floor top (hinge_frame)
@@ -186,12 +188,13 @@ def wheel_adapter():
     t, pk = 5.4, 1.4
     d = ext(circ(HUB_R - 1), t)
     d -= ext(pocket2d(), pk + 0.01, -0.01)
-    d -= cyl(2.4, 4.5, z=pk - 0.01)                               # clears horn center screw head
+    d -= cyl(3.2, 4.5, z=pk - 0.01)                               # clears horn center screw head (3.2 deep: an M3 cap head is 3.0)
     d -= ext(slots(SLOT_R[0], SLOT_R[1], 2.4, n=4, a0=45.0), t + 2, -1)          # M2 screw clearance slots
     d -= ext(slots(SLOT_R[0], SLOT_R[1], 4.8, n=4, a0=45.0), 2.0, t - 1.4)       # head counterbore slots
-    stub = (circ(D_SHAFT / 2) ^ CS.square([D_FLAT, D_SHAFT + 1], True))
+    stub = (circ(STUB_D / 2) ^ CS.square([STUB_FLAT, STUB_D + 1], True))
     d += ext(circ(5.0), 1.5, t)
-    d += ext(stub, 8.5, t + 1.5)
+    d += ext(stub, 7.9, t + 1.5)
+    d += ext(stub.offset(-0.4, m.JoinType.Round, 2.0, 16), 0.6, t + 1.5 + 7.9 - 0.001)   # tip chamfer: finds the bore
     d -= cyl(20, 0.9, z=-1, q=16)                                 # wheel screw pilot
     return d
 
@@ -199,12 +202,12 @@ def wheel_adapter():
 # ---------- shared parts ----------
 def drive_pod():
     """One per bot. Both drive servos drop in from the top and screw to the end walls.
-    Frame: x along the bot (0 = servo body center), y across (tab planes at |y| = 68), z up from the floor top."""
-    t, L, W = 3.0, 64.0, 142.0
+    Frame: x along the bot (0 = servo body center), y across (tab planes at |y| = 67), z up from the floor top."""
+    t, L, W = 3.0, 64.0, 140.0   # 1 mm per side inside the 142 mm box (was 142: a tight fit against the walls)
     H = POD_SH + 9   # low walls clear the flipper lid
     pod = ext(rrect(L, W, 4), t) - ext(rrect(34, 88, 8), t + 2, -1)
     for s in (1, -1):
-        y0, y1 = (68.0, 71.0) if s > 0 else (-71.0, -68.0)
+        y0, y1 = (67.0, 70.0) if s > 0 else (-70.0, -67.0)
         wall = box(-L / 2, y0, 0, L / 2, y1, H)
         wall -= box(-(SERVO_L / 2 + CLR), y0 - 1, POD_SH - SERVO_W / 2 - CLR, SERVO_L / 2 + CLR, y1 + 1, H + 1)
         for sx in (-1, 1):
@@ -214,6 +217,8 @@ def drive_pod():
         for x in (-L / 2, L / 2 - 3):
             wall += yz_profile(g, x, x + 3)
         pod += wall
+    for s in (1, -1):   # 2.5 mm 45 deg chamfer along each bottom outer edge: room for the hot-glue bead in the box corner
+        pod -= yz_profile(poly([(s * 70.01, -0.01), (s * 67.5, -0.01), (s * 70.01, 2.5)]), -L / 2 - 1, L / 2 + 1)
     return pod
 
 # wheel_adapter is shared too (defined below)
@@ -266,7 +271,7 @@ def hinge_frame():
     y1 = -EAR_PASSIVE + 0.5
     ear = xz_profile(hull(rrect(24, t, 0.5, 0, t / 2), circ(7.5, 0, Z)), y1, y1 + 6)
     ear += xz_profile(poly([(-12, t), (-2, t), (-12, Z - 2)]), y1, y1 + 6) + xz_profile(poly([(12, t), (2, t), (12, Z - 2)]), y1, y1 + 6)
-    ear -= ycyl(M3 / 2, 0, Z, -80, 0, 24)
+    ear -= ycyl(M3_PIVOT / 2, 0, Z, -80, 0, 24)
     f = base + cr + ear
     # notches so the blade ears can swing past the base (thin 0.6 mm floor under them is intended clearance);
     # they also cover the jaw sitting up to HORN_SLACK further toward -y when the real horn face is higher
