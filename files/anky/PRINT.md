@@ -7,21 +7,22 @@ Every STL here is already on the bed in its print orientation and was re-checked
 
 | # | file | filament | qty | orientation | bbox mm (x y z) | g (each) | est. time (all qty) |
 |---|---|---|---|---|---|---|---|
-| 1 | `A_armor.stl` | RED | 1 | as exported: flat underside on the bed, dome up. No supports. | 208 x 190 x 48 | 159.9 | 10.7 h |
-| 2 | `A_tail.stl` | RED | 1 | as exported: on its side, hazard-band face down, horn pocket up. | 144 x 143 x 12 | 34.7 | 2.9 h |
-| 3 | `A_claw_L.stl` | GREEN | 1 | as exported: flat, horn pocket up. | 69 x 69 x 10 | 11.3 | 0.9 h |
-| 4 | `A_claw_R.stl` | GREEN | 1 | as exported: flat, horn pocket up (mirror of L). | 70 x 68 x 10 | 11.3 | 0.9 h |
-| 5 | `drive_pod.stl` | BLACK | 1 | as exported (v2 part, unchanged). | 64 x 142 x 28 | 16.4 | 1.4 h |
-| 6 | `wheel_adapter.stl` | BLACK | 2 | as exported (v2 part, unchanged). | 30 x 30 x 14 | 1.9 | 0.3 h |
+| 1 | `A_armor.stl` | RED | 1 | as exported: flat underside on the bed, dome up. No supports. | 190 x 190 x 48 | 154.7 | 10.3 h |
+| 2 | `A_tail.stl` | RED | 1 | as exported: on its side, hazard-band face down, horn pocket up. | 144 x 143 x 12 | 34.5 | 2.9 h |
+| 3 | `A_claw_L.stl` | GREEN | 1 | as exported: flat, horn pocket up. | 69 x 69 x 10 | 11.0 | 0.9 h |
+| 4 | `A_claw_R.stl` | GREEN | 1 | as exported: flat, horn pocket up (mirror of L). | 70 x 68 x 10 | 11.0 | 0.9 h |
+| 5 | `drive_pod.stl` | BLACK | 1 | as exported (v2 part; tab holes now 2.2 mm pilots). | 64 x 142 x 28 | 16.5 | 1.4 h |
+| 6 | `wheel_adapter.stl` | BLACK | 2 | as exported: horn pocket down (tolerant pocket, screw slots). | 30 x 30 x 15 | 2.0 | 0.3 h |
+| 7 | `skid_button_H35.stl` | BLACK | 2 | as exported: flange down. 1 rim notch = ANKY (3.5 mm). | 24 x 24 x 4 | 0.5 | 0.1 h |
 
-Total: 237 g of filament, about 17 h of printing (rule of thumb: 15 g/h for the armor, 12 g/h for small parts; Orca's estimate wins).
+Total: 233 g of filament, about 17 h of printing (rule of thumb: 15 g/h for the armor, 12 g/h for small parts; Orca's estimate wins).
 
 Plates (one color each, no swaps):
 
 1. RED: `A_armor.stl` alone (it fills the bed).
 2. RED: `A_tail.stl`.
 3. GREEN: `A_claw_L.stl` + `A_claw_R.stl`.
-4. BLACK: `drive_pod.stl` + 2x `wheel_adapter.stl`.
+4. BLACK: `drive_pod.stl` + 2x `wheel_adapter.stl` + 2x `skid_button_H35.stl`.
 
 ## Slicer settings (Orca)
 
@@ -32,7 +33,8 @@ Plates (one color each, no swaps):
   - The claw pockets have 2.2 mm pilot holes for the 4 servo-bag tab screws each.
 - **Tail and claws:** 4 walls, 40 % gyroid. These are the weapons; make them stiff.
 - **Drive pod and adapters:** v2 settings.
-- **Measure first:** the horn pockets are sized for a 24 mm round disc horn (`HORN_D` in `parts/make_parts.py`). If yours is bigger, regenerate before printing.
+- **Horn pockets are tolerant:** 25.6 mm bore with 6 crush ribs (fits a 24 to 25.5 mm disc) and 8 radial screw slots from 7 to 9.5 mm radius. No measuring needed before printing. Check a horn in `horn_gauge.stl` (plate 01) first.
+- **Skid buttons:** 2x `skid_button_H35` glued flange-down under the floor at x 128, y +-50 (the front corners).
 
 ## Optional multicolor (accent split in `multicolor/`)
 

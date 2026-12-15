@@ -6,9 +6,9 @@ orientation. Parts named *_accent.stl overlap nothing; load them with the
 matching main STL as one multi-part object in Orca-Flashforge to give the
 accent its own filament color on the AD5X.
 
-MEASURE FIRST (calipers or a ruler) and edit the values below:
-  HORN_D       outer diameter of the round disc horn you will use
-  HORN_HOLE_R  distance from horn center to the ring of holes you will screw through
+No horn measurement needed (v3 review fix): every horn pocket is POCKET_D = 25.6 mm with crush ribs that
+center any 24.0-25.5 mm round disc, and the screws go into 8 radial slots (pilot width, hole ring r 7-9.5 mm).
+The pocket alone carries almost no torque: the screws biting the slot walls do. Use 4 screws on DS3218 joints.
 
 Per bot:   drive_pod x1, wheel_adapter x2 (same for both bots)
 TRICERA-DOZER: hinge_frame, dozer_blade (+stripes), clamp_bracket, tricera_head (+horns, +eye)
@@ -23,14 +23,19 @@ Q = 64  # circle quality
 
 # ---------- parameters ----------
 CLR = 0.3            # print clearance per side
-HORN_D = 24.0        # MEASURE: round disc horn diameter (MG996R bag disc ~24, DS3218 metal disc ~25)
+HORN_D = 24.0        # nominal disc horn (sets HUB_R only; the pocket below takes 24.0-25.5)
 HORN_T = 2.2         # pocket depth (keep under horn disc thickness)
-HORN_HOLE_R = 8.0    # MEASURE: radius of horn hole ring used for screws
+HORN_HOLE_R = 8.0    # nominal hole ring (the slots below take r 7-9.5)
 HUB_R = HORN_D / 2 + 4.0
 PILOT = 1.8          # pilot for the small self-tapping screws in the servo bag
+POCKET_D = 25.6      # tolerant horn pocket bore
+RIB_TIP_R = 11.95    # crush rib tips: a 24.0 disc just touches, a 25.5 disc crushes 0.8 mm per side
+N_RIBS = 6
+SLOT_W, SLOT_R = PILOT, (7.0, 9.5)   # 8 radial screw slots, pilot width: the self-tappers bite both slot walls
+HORN_SLACK = 4.0     # the real horn face may sit up to 4 mm further from the tabs than the modelled 15 mm
 SERVO_L, SERVO_W = 40.8, 20.2      # MG996R / DS3218 body
 TAB_DX, TAB_DY = 49.5, 10.0        # tab hole spacing
-TAB_HOLE = 3.4                     # M3 clearance (servo bag screws pass too)
+TAB_HOLE = 2.2                     # pilot: the servo-bag tab screws self-tap into the PLA (drill out if needed)
 TAB_T = 2.5                        # servo mounting tab thickness
 SHAFT_C = SERVO_L / 2 - 10.2       # shaft offset from body center along length
 D_SHAFT, D_FLAT = 5.35, 3.65       # TT wheel D bore (5.4 dia, 3.7 across flat)
@@ -91,13 +96,31 @@ def ycyl(r, x, z, y0, y1, q=32):
 def hexagon(af, x=0.0, y=0.0):
     return CS.circle(af / 2 / math.cos(math.pi / 6), 6).translate([x, y])
 
+def slots(r0, r1, w, x=0.0, y=0.0, n=8, a0=0.0):
+    """n radial stadium slots (2D) of width w, slot centers running from r0 to r1."""
+    out = []
+    for k in range(n):
+        a = math.radians(a0 + 360.0 * k / n)
+        c, s = math.cos(a), math.sin(a)
+        out.append(hull(circ(w / 2, x + r0 * c, y + r0 * s, 16), circ(w / 2, x + r1 * c, y + r1 * s, 16)))
+    return union(out)
+
+def pocket2d(x=0.0, y=0.0):
+    """Tolerant horn pocket outline: POCKET_D bore minus N_RIBS triangular crush ribs."""
+    rw = POCKET_D / 2 + 0.2
+    ribs = []
+    for k in range(N_RIBS):
+        a = math.radians(30.0 + 360.0 * k / N_RIBS)
+        u, t = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+        ribs.append(poly([(x + rw * u[0] + 0.8 * t[0], y + rw * u[1] + 0.8 * t[1]), (x + RIB_TIP_R * u[0], y + RIB_TIP_R * u[1]),
+                          (x + rw * u[0] - 0.8 * t[0], y + rw * u[1] - 0.8 * t[1])]))
+    return circ(POCKET_D / 2, x, y) - union(ribs)
+
 def horn_cut(top_z, x=0.0, y=0.0):
-    """Horn pocket from the top face at top_z, center screwdriver hole, 4 pilot holes."""
-    c = cyl(HORN_T + 0.01, HORN_D / 2 + CLR, x, y, top_z - HORN_T)
+    """Tolerant horn pocket from the top face at top_z, center screwdriver hole, 8 radial screw slots."""
+    c = ext(pocket2d(x, y), HORN_T + 0.01, top_z - HORN_T)
     c += cyl(top_z + 2, 4.0, x, y, -1)
-    for a in range(0, 360, 90):
-        r = math.radians(a + 45)
-        c += cyl(top_z + 2, PILOT / 2, x + HORN_HOLE_R * math.cos(r), y + HORN_HOLE_R * math.sin(r), -1, 16)
+    c += ext(slots(SLOT_R[0], SLOT_R[1], SLOT_W, x, y), top_z + 3, -1)
     return c
 
 def servo_window(cx, cy, along_x=True):
@@ -157,15 +180,15 @@ def servo_bracket(shaft_h, vertical, body_back=False):
 
 
 def wheel_adapter():
-    """Bolts to the round horn, D-stub plugs into the 65 mm TT wheel."""
-    t = 4.0
+    """Bolts to the round horn, D-stub plugs into the 65 mm TT wheel. Horn side down on the bed.
+    The disc sits in a 1.4 mm tolerant pocket (crush ribs center a 24.0-25.5 disc); 4 radial clearance slots
+    (r 7-9.5) take the horn screws: turn the adapter until the slots line up with 4 horn holes."""
+    t, pk = 5.4, 1.4
     d = ext(circ(HUB_R - 1), t)
-    d -= cyl(2.4, 4.5, z=-0.01)                                   # clears horn center screw head
-    for a in range(0, 360, 90):
-        r = math.radians(a + 45)
-        x, y = HORN_HOLE_R * math.cos(r), HORN_HOLE_R * math.sin(r)
-        d -= cyl(t + 2, 1.2, x, y, -1, 16)                       # M2 screw clearance
-        d -= cyl(2, 2.4, x, y, t - 1.4, 24)                      # head counterbore
+    d -= ext(pocket2d(), pk + 0.01, -0.01)
+    d -= cyl(2.4, 4.5, z=pk - 0.01)                               # clears horn center screw head
+    d -= ext(slots(SLOT_R[0], SLOT_R[1], 2.4, n=4, a0=45.0), t + 2, -1)          # M2 screw clearance slots
+    d -= ext(slots(SLOT_R[0], SLOT_R[1], 4.8, n=4, a0=45.0), 2.0, t - 1.4)       # head counterbore slots
     stub = (circ(D_SHAFT / 2) ^ CS.square([D_FLAT, D_SHAFT + 1], True))
     d += ext(circ(5.0), 1.5, t)
     d += ext(stub, 8.5, t + 1.5)
@@ -193,7 +216,31 @@ def drive_pod():
         pod += wall
     return pod
 
-# wheel_adapter is shared too (defined below, unchanged from v1)
+# wheel_adapter is shared too (defined below)
+
+
+def skid_button(H, notches):
+    """Domed PLA glide glued flange-up under the foam floor. Printed flange down. notches = 1 (ANKY, H 3.5)
+    or 2 (SPINO, H 3.0) marks on the flange rim tell the heights apart."""
+    flange, foot_r, dome_r = 1.2, 12.0, 8.0
+    h = H - flange
+    R = (dome_r ** 2 + h ** 2) / (2 * h)
+    cap = M.sphere(R, 96).translate([0, 0, flange + h - R]) ^ box(-20, -20, flange - 0.01, 20, 20, flange + h + 1)
+    b = cyl(flange, foot_r) + cap
+    for k in range(notches):
+        b -= box(foot_r - 2.0, -0.6 + 3.0 * k - 1.5 * (notches - 1), -1, foot_r + 1, 0.6 + 3.0 * k - 1.5 * (notches - 1), flange + 1)
+    return b
+
+
+def horn_gauge():
+    """Throwaway test piece: one tolerant horn pocket (same as every weapon) + tab-screw pilot row 2.0/2.2/2.4 mm."""
+    t = 6.0
+    g = ext(rrect(36, 52, 3, 0, -6), t) - horn_cut(t)
+    for i, dd in enumerate((2.0, 2.2, 2.4)):
+        g -= cyl(t + 2, dd / 2, -10 + 10 * i, -26, -1, 24)
+        for k in range(i + 1):
+            g -= cyl(1.0, 0.5, -10 + 10 * i - 1.3 * i / 2 + 1.3 * k, -21.5, t - 0.6, 12)
+    return g
 
 
 # ---------- TRICERA-DOZER ----------
@@ -214,14 +261,16 @@ def hinge_frame():
             cr -= ycyl(TAB_HOLE / 2, cx + sx * TAB_DX / 2, Z + sz * TAB_DY / 2, tab_y - 1, tab_y + t + 1, 24)
     g = poly([(tab_y + t, t), (tab_y + t, Z + 2), (tab_y + t + 22, t)])
     cr += yz_profile(g, cx - 31, cx - 28) + yz_profile(poly([(tab_y + t, t), (tab_y + t, Z + 6), (tab_y + t + 18, t)]), cx + 28, cx + 31)
-    # passive pivot ear, next to the blade's bolt ear
+    # passive pivot ear, INBOARD of the blade's bolt ear (y -49.5..-43.5; the jaw ear is -56..-50).
+    # v3 fix: it was built at -55.5..-49.5, inside the jaw ear's own slab, and the notch below removed it.
     y1 = -EAR_PASSIVE + 0.5
-    ear = xz_profile(hull(rrect(24, t, 0.5, 0, t / 2), circ(7.5, 0, Z)), y1 - 6, y1)
-    ear += xz_profile(poly([(-12, t), (-2, t), (-12, Z - 2)]), y1 - 6, y1) + xz_profile(poly([(12, t), (2, t), (12, Z - 2)]), y1 - 6, y1)
+    ear = xz_profile(hull(rrect(24, t, 0.5, 0, t / 2), circ(7.5, 0, Z)), y1, y1 + 6)
+    ear += xz_profile(poly([(-12, t), (-2, t), (-12, Z - 2)]), y1, y1 + 6) + xz_profile(poly([(12, t), (2, t), (12, Z - 2)]), y1, y1 + 6)
     ear -= ycyl(M3 / 2, 0, Z, -80, 0, 24)
     f = base + cr + ear
-    # notches so the blade ears can swing past the base
-    for ya, yb in ((EAR_DRIVE - 1.5, EAR_DRIVE + 7.5), (-EAR_PASSIVE - 7.5, -EAR_PASSIVE + 0.4)):
+    # notches so the blade ears can swing past the base (thin 0.6 mm floor under them is intended clearance);
+    # they also cover the jaw sitting up to HORN_SLACK further toward -y when the real horn face is higher
+    for ya, yb in ((EAR_DRIVE - 2 - 1.5 - HORN_SLACK, EAR_DRIVE + 7.5), (-EAR_PASSIVE - 7.5 - HORN_SLACK, -EAR_PASSIVE + 0.4)):
         f -= ycyl(HUB_R + 1.5, 0, Z, ya, yb, 48)
     return f
 
@@ -356,6 +405,9 @@ def rex_tail():
 if __name__ == "__main__":
     save("drive_pod", drive_pod())
     save("wheel_adapter", wheel_adapter())
+    save("skid_button_H35", skid_button(3.5, 1))
+    save("skid_button_H30", skid_button(3.0, 2))
+    save("horn_gauge", horn_gauge())
     # TRICERA-DOZER
     save("hinge_frame", hinge_frame())
     b, s = dozer_blade(); save("dozer_blade", b); save("dozer_blade_stripes_accent", s)
