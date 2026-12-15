@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANKY-WRECKER vs SPINO-SNAPPER: foam battle bot guide</title>
+<meta name="claude:search" content="A build guide for two dinosaur and construction themed foam-board battle robots: an armored ankylosaurus with pincer claws and a tail club, and a spinosaurus with a lifting lower jaw, snapping head and spined sail. Hobby servos and a FlySky radio, Blender renders, assembly and battle videos, a 3D viewer of printable parts with AD5X four-color print settings, 7-step build instructions, wiring and radio setup. Similar to a kit instruction manual or a robot combat build log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f6f1,#0e1320);--ink:light-dark(#14161c,#eef0f6);--mut:light-dark(#555c6b,#a6adbd);
+--card:light-dark(#ffffff,#161c2c);--line:light-dark(#dcdacf,#2b3248);
+--blue:light-dark(#1f5a34,#1f5a34);--blue2:light-dark(#e6efe8,#132a1c);--org:#d42a20;--orgt:light-dark(#b0231a,#ff7d70);
+--foam:light-dark(#ffffff,#e8e8e2);--foams:light-dark(#14161c,#c9ccd6);--drv:light-dark(#2f6f4f,#5fc08f);--rx:light-dark(#6b3fa0,#b28ae6);--bat:light-dark(#b7791f,#f0b44c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-size:.92em;background:var(--blue2);padding:1px 5px;border-radius:4px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,54px)}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}
+h3{font-size:22px;margin:26px 0 8px}
+a{color:inherit}
+p{margin:0 0 12px;max-width:70ch}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--blue);color:#fff}
+header .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center;padding-block:36px 28px}
+header p{font-size:18px;color:#e2efe5}
+header .lead{margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{background:rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;font-size:14px}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:860px){header .w{grid-template-columns:minmax(0,1fr)}}
+nav{background:var(--ink);color:var(--bg)}
+nav .w{display:flex;gap:4px;padding-block:6px}
+nav a{padding:10px 12px;text-decoration:none;font-weight:700;font-size:15px;border-radius:6px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:rgba(127,127,127,.25);outline:none}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+section{padding:46px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--blue2)}
+.sub{color:var(--mut);font-size:17px;margin-bottom:22px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{margin-top:0}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:14px;color:var(--mut);padding:4px 6px 2px}
+figure{margin:0}
+svg text{font-family:"Atkinson Hyperlegible",sans-serif;font-size:9px;fill:var(--ink)}
+svg .t{font-size:11px;font-weight:700}
+svg .m{fill:var(--mut)}
+.foam{fill:var(--foam);stroke:var(--foams);stroke-width:1.2}
+.gnd{stroke:var(--mut);stroke-width:1}
+.whl{fill:#23252b;fill-opacity:.85;stroke:#000;stroke-width:1}
+.hub{fill:#d9dbe2}
+.pr{fill:var(--blue);stroke:var(--blue)}
+.wp{fill:var(--org);stroke:var(--org)}
+.wpl{stroke:var(--org);stroke-width:5;stroke-linecap:round;fill:none}
+.ghost{opacity:.45;stroke-dasharray:6 5}
+.in{fill:none;stroke-width:1.4;stroke-dasharray:4 3}
+.drv{stroke:var(--drv)}.rx{stroke:var(--rx)}.bat{stroke:var(--bat)}.sv{stroke:var(--org)}
+.lead-l{stroke:var(--mut);stroke-width:.8;fill:none}
+.arc{stroke:var(--mut);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 22px;margin-top:14px}
+.specs b{display:block;font-size:14px;color:var(--orgt)}
+.specs div{font-size:15.5px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;gap:12px}
+.steps>li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 62px;position:relative}
+.steps>li::before{content:counter(s);position:absolute;left:14px;top:13px;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font:700 17px/34px "Chakra Petch",sans-serif;text-align:center}
+.steps b.k{color:var(--orgt)}
+.menu{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--blue2);padding:2px 6px;border-radius:4px;white-space:nowrap}
+.timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0;margin-top:8px}
+.timeline>div{padding:14px 16px;border-top:6px solid var(--blue);background:var(--card);border-right:1px solid var(--line)}
+.timeline>div:nth-child(3){border-top-color:var(--org)}
+.timeline h3{margin:0 0 6px;font-size:20px}
+.timeline ul{margin:0;padding-left:18px;font-size:15px}
+.note{border-left:5px solid var(--org);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.note.blue{border-left-color:var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut)}
+.viewer{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;align-items:start}
+@media(max-width:860px){.viewer{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;aspect-ratio:4/3;background:radial-gradient(circle at 50% 40%,var(--card),var(--blue2));border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+#vmsg{position:absolute;inset:auto 12px 10px 12px;font-size:13px;color:var(--mut);pointer-events:none}
+.plist{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.plist button{font:700 14px "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.plist button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.plist button:focus-visible,.copy:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+#pinfo h3{margin-top:0}
+#pinfo dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 10px;margin:10px 0;font-size:15px}
+#pinfo dt{color:var(--mut)}#pinfo dd{margin:0}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.vid{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vid:hover,.vid:focus-visible{border-color:var(--blue);outline:none}
+.vid .th{position:relative;aspect-ratio:16/9;background:#000}
+.vid img{width:100%;height:100%;object-fit:cover;display:block}
+.vid .th::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(0,0,0,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5z' fill='white'/%3E%3C/svg%3E") center/26px no-repeat}
+.vid .tx{padding:10px 12px 12px}
+.vid b{display:block;font-size:15px;line-height:1.3}
+.vid small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.vid em{display:block;font-style:normal;font-size:14px;margin-top:6px}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.check li{display:flex;gap:10px;align-items:flex-start}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--blue)}
+.copy{font:700 14px sans-serif;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+footer{padding:30px 0 50px;color:var(--mut);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.hero img{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.fig img,.fig video{width:100%;height:auto;display:block;border-radius:8px;background:#000}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;margin-bottom:6px}
+.shots.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.vgrid .wide{grid-column:1/-1}
+@media(max-width:760px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header>
+<div class="w">
+<div>
+<h1>ANKY-WRECKER vs SPINO-SNAPPER</h1>
+<p class="lead">The Cretaceous Construction Crew: two dinosaur battle bots made from foam board, hobby servos, a FlySky radio, AA batteries and parts printed on the AD5X in green, red, black and white.</p>
+<p>One is an armored ankylosaurus that grabs you with two pincer claws and slams a bone club down on you. The other is a spinosaurus that scoops you up with its lower jaw, flips you, and snaps its croc head shut.</p>
+<div class="chips"><span>2 bots, 9 servos</span><span>No soldering</span><span>6 + 8 printed pieces</span><span>4 filament colors</span><span>7 build steps each</span></div>
+</div>
+<figure class="hero"><img src="img/v3_hero.jpg" alt="Rendered ANKY-WRECKER, a red armored ankylosaurus bot with its tail club raised and green claws open, facing SPINO-SNAPPER, a bot with a green crocodile head, green lower jaw and a red sail with white spines"></figure>
+</div>
+</header>
+
+<nav aria-label="Sections"><div class="w scroll">
+<a href="#plan">Plan</a><a href="#bots">The bots</a><a href="#watch">Watch</a><a href="#print">3D prints</a><a href="#build">Build steps</a><a href="#wiring">Wiring</a><a href="#radio">Radio setup</a><a href="#test">Test and fight</a><a href="#videos">Tutorials</a><a href="#shop">Shopping</a>
+</div></nav>
+
+<section id="plan"><div class="w">
+<h2>The plan: print first, then build</h2>
+<p class="sub">Printed parts and electronics are the long-lead items. Foam board, glue gun and knife come from any craft store.</p>
+<div class="timeline">
+<div><h3>Print (2 days)</h3><ul><li>Fit-test adapter first (11 min), then the ANKY armor (5.5 h, red)</li><li>Measure the servo horns before plate 03 (see 3D prints)</li><li>7 plates, about 18.5 h and 447 g of PLA in all</li></ul></div>
+<div><h3>Bench day</h3><ul><li>Bind both radios, set mixes, label each radio</li><li>Bench test every servo on the real battery pack</li><li>Fit printed parts to horns and servos</li></ul></div>
+<div><h3>Build day 1</h3><ul><li>Steps 1 to 4 on both bots: foam box, drive pod, wheels, electronics</li><li>Drive test on the floor</li></ul></div>
+<div><h3>Build day 2</h3><ul><li>Steps 5 to 7: weapons on, end points tuned</li><li>Build the arena, decorate, fight</li></ul></div>
+</div>
+</div></section>
+
+<section id="bots" class="alt"><div class="w">
+<h2>Meet the bots</h2>
+<p class="sub">Renders of the real parts in the four filament colors. Every part was checked for collisions through every weapon swing.</p>
+
+<h3>ANKY-WRECKER: grab it, slam it</h3>
+<div class="shots three">
+<figure class="fig"><img src="img/anky_rest.jpg" alt="ANKY-WRECKER at rest: red spiked armor, tail cocked up behind with a white bone club, green pincer claws open in front" loading="lazy"><figcaption>Rest. Tail cocked up behind, claws open and low in front.</figcaption></figure>
+<figure class="fig"><img src="img/anky_claws.jpg" alt="ANKY-WRECKER with both green claws closed in front of the nose and the white club slammed down over them" loading="lazy"><figcaption>Grab. SwA snaps both claws shut in front of the nose (CH5 + CH6).</figcaption></figure>
+<figure class="fig"><img src="img/anky_slam.jpg" alt="Side view of ANKY-WRECKER with the tail swung over the armor and the club down in front of the head" loading="lazy"><figcaption>Slam. Left stick up swings the tail 160° over the back and drops the club right where the claws meet (CH3).</figcaption></figure>
+</div>
+<div class="specs">
+<div><b>Size</b>Foam box 6 in wide, 5½ in long. The armor on top is 8¼ x 7½ in, with the head 3⅛ in tall. Weighs about 730 g, the heavier bot.</div>
+<div><b>Weapons</b>CH3 tail with bone club (DS3218 270°). CH5 left claw and CH6 right claw, both on switch SwA (MG996R 180°).</div>
+<div><b>Drive</b>2 MG996R 360° servos in the drive pod at the middle, so it spins in place. The claws make it a little front-heavy; the front edge of the floor is the skid.</div>
+<div><b>Foam cut list</b>Floor: 2 layers, 5½ x 5⅝. 2 side walls 5½ x 1⅝, each with a 1¾ wide x 1 in deep drive notch from the top edge, centered 2 9⁄16 in (65 mm) from the back. Front and rear walls 5⅝ x 1¼. The front wall gets 2 small notches in its top edge, ⅞ wide x ⅜ deep, centered 2 3⁄16 in (56 mm) left and right of the middle. No foam lid: the armor is the lid.</div>
+<div><b>Prints (6)</b>Armor, tail, left claw, right claw, drive pod, 2 wheel adapters.</div>
+<div><b>How to win</b>Face them nose-on with the claws open. When they're between the claws, flip SwA to grab, then push the left stick up to slam the club down on them. Flipped over? SwA closed first, then left stick up: the tail swing rolls ANKY back onto its wheels.</div>
+</div>
+
+<h3>SPINO-SNAPPER: scoop, snap, sail away</h3>
+<div class="shots three">
+<figure class="fig"><img src="img/spino_rest.jpg" alt="SPINO-SNAPPER at rest: green lower jaw flat on the floor, green croc head raised, red sail with white spines behind" loading="lazy"><figcaption>Rest. The lower jaw's lip sits on the floor so it slides under the other bot. Head open, nose up.</figcaption></figure>
+<figure class="fig"><img src="img/spino_bite.jpg" alt="SPINO-SNAPPER with the lower jaw lifted and the head snapped shut onto it" loading="lazy"><figcaption>Bite. Lift the jaw a little (left stick, CH3), then SwB snaps the head shut on it (CH5).</figcaption></figure>
+<figure class="fig"><img src="img/spino_flip.jpg" alt="SPINO-SNAPPER in flip mode: head straight up, lower jaw swung high" loading="lazy"><figcaption>Flip. Head up first (SwB up), then left stick all the way up throws the jaw high.</figcaption></figure>
+</div>
+<div class="specs">
+<div><b>Size</b>6 in wide, 7½ in long body, 1⅞ in tall deck. The sail stands 6 in tall. Weighs about 615 g.</div>
+<div><b>Weapons</b>CH3 lower jaw lifter (DS3218 270°). CH5 croc head on switch SwB (MG996R 180°).</div>
+<div><b>Drive</b>2 MG996R 360° servos in the printed drive pod at the rear. Weight forward keeps the jaw lip down.</div>
+<div><b>Foam cut list</b>Floor: bottom layer 5⅝ x 7½, top layer 5⅝ x 7 (½ in shorter so the jaw can sit flat). 2 side walls 8 x 1¾, sloped down to the floor over the front 3⅓ in, with a 1¾ wide x 1 in deep drive notch from the top edge. Rear wall 5⅝ x 1¾. Lid 5⅝ x 3⅞ with 2 small slits for the sail (step 6).</div>
+<div><b>Prints (8)</b>Head, lower jaw, sail, hinge frame, clamp bracket, drive pod, 2 wheel adapters.</div>
+<div><b>How to win</b>Drive straight at them, jaw lip on the floor. Once they ride up, head up and flip. Or lift a little and snap the head down to hold them while you shove. SPINO can't get back up if it lands upside down, so fight nose-on and keep the sail toward the wall.</div>
+</div>
+<div class="note"><b>Never lift SPINO's jaw past halfway with the head closed.</b> The jaw drives into the closed teeth and the servos fight. Rule for the driver: head up (SwB up) before a big flip.</div>
+</div></section>
+
+<section id="watch"><div class="w">
+<h2>Watch them come together</h2>
+<p class="sub">Rendered in Blender from the same parts you'll print. The assembly videos follow the 7 build steps below.</p>
+<div class="vgrid">
+<figure class="fig wide"><video controls preload="metadata" playsinline poster="videos/v3_battle_poster.jpg" src="videos/v3_battle.mp4"></video><figcaption>Boneyard Brawl: ANKY-WRECKER vs SPINO-SNAPPER (54 s, sound on).</figcaption></figure>
+<figure class="fig"><video controls preload="metadata" playsinline poster="videos/anky_poster.jpg" src="videos/anky_assembly.mp4"></video><figcaption>ANKY-WRECKER assembly, steps 1 to 7.</figcaption></figure>
+<figure class="fig"><video controls preload="metadata" playsinline poster="videos/spino_poster.jpg" src="videos/spino_assembly.mp4"></video><figcaption>SPINO-SNAPPER assembly, steps 1 to 7.</figcaption></figure>
+</div>
+<p id="vpending" class="note blue" hidden><b>Videos still rendering.</b> They will show up here once they finish.</p>
+</div></section>
+
+<section id="print" class="alt"><div class="w">
+<h2>3D prints for the AD5X</h2>
+<p class="sub">Every piece fits the 220 mm bed, prints with no supports, and is already in print orientation. Drag to rotate, scroll or pinch to zoom.</p>
+<div class="viewer">
+<div>
+<div id="view"><div id="vmsg">Loading 3D viewer…</div></div>
+<div class="plist" id="plist" role="group" aria-label="Choose a part"></div>
+</div>
+<div id="pinfo" class="card"></div>
+</div>
+
+<div class="note"><b>Measure before printing.</b> ANKY's tail and claws, SPINO's head and jaw, and the wheel adapters all screw to a round servo horn sitting in a pocket. Measure the round disc horns from both the MG996R bag and the DS3218 box. You need the outside diameter (<code>HORN_D</code>, default 24 mm; the DS3218 metal disc may be 25) and the distance from the center to the ring of screw holes (<code>HORN_HOLE_R</code>, default 8 mm). If either is off, regenerate both bots' files before printing those parts. The armor and the drive pods don't depend on the horn, so they can print first. Print one wheel adapter as a fit test; it takes minutes.</div>
+
+<h3>Plate order (already sliced)</h3>
+<p>All 7 plates are sliced for the AD5X and ready to print: <a href="https://github.com/adityavkk/RoboWars/tree/main/files/3mf">files/3mf</a> in the GitHub repo. Load the IFS once and leave it: <b>slot 1 green, 2 red, 3 black, 4 white</b>. Then put each <code>.gcode</code> file on a USB stick and print in number order. If your spools sit in other slots, print the <code>.gcode.3mf</code> file instead and pick the slots on the printer screen.</p>
+<table class="stack"><thead><tr><th>#</th><th>Plate</th><th>Filament</th><th>Time</th><th>Notes</th></tr></thead><tbody>
+<tr><td>01</td><td>Fit test: 1 wheel adapter</td><td>Black</td><td>11 min</td><td>Checks the horn pocket before any horn part prints.</td></tr>
+<tr><td>02</td><td>ANKY armor</td><td>Red</td><td>5.5 h</td><td>Nearly fills the bed (208 x 190 mm). Brim ears; glue stick; watch the first layer. Peel the ears off when cool.</td></tr>
+<tr><td>03</td><td>SPINO head + lower jaw</td><td>Green, white, black</td><td>4.8 h</td><td>71 color swaps. Run it while you are home.</td></tr>
+<tr><td>04</td><td>SPINO sail</td><td>Red, white, black</td><td>2.7 h</td><td>45 color swaps.</td></tr>
+<tr><td>05</td><td>Drive parts, both bots: 2 pods, hinge frame, clamp bracket, 3 wheel adapters</td><td>Black</td><td>2.8 h</td><td>Single color, fine overnight. Brims may merge between parts; snip them.</td></tr>
+<tr><td>06</td><td>ANKY left + right claw</td><td>Green</td><td>1.1 h</td><td>Weapon settings.</td></tr>
+<tr><td>07</td><td>ANKY tail</td><td>Red</td><td>1.4 h</td><td>Weapon settings.</td></tr>
+</tbody></table>
+<p style="margin-top:10px">About 18.5 h of printing (about 20 h with plate changes) and 447 g of PLA, plus purge for the color swaps. Have at least: <b>red 300 g, green 160 g, black 150 g, white 60 g</b>. White is mostly purge. Plates 03 and 04 are the only multicolor ones and carry all 116 swaps. Short on time? Re-slice them from just the main files (no accents) in one color, and paint SPINO's teeth, eyes and spines with paint pens.</p>
+
+<div class="grid3">
+<div class="card"><h3>Settings (baked into the files)</h3>
+<table class="stack"><thead><tr><th>Plate</th><th>Walls</th><th>Infill</th></tr></thead><tbody>
+<tr><td>Armor (02)</td><td>4</td><td>10% lightning, 40% gyroid boxes around the 3 servo pockets</td></tr>
+<tr><td>SPINO head + jaw (03)</td><td>4</td><td>25% gyroid</td></tr>
+<tr><td>Claws, tail (06, 07)</td><td>4</td><td>40% gyroid</td></tr>
+<tr><td>Sail (04)</td><td>3</td><td>15% gyroid</td></tr>
+<tr><td>Fit test, drive parts (01, 05)</td><td>3</td><td>20% gyroid</td></tr>
+</tbody></table>
+<p style="margin-top:10px">All PLA, 0.2 mm layers on Flashforge's <code>0.20mm Standard @FF AD5X</code> profile, no supports. The slicer warns that the 60 &deg;C bed is at PLA's softening point; that is Flashforge's own default and fine on the open AD5X. Ignore it.</p></div>
+<div class="card"><h3>Four colors on the AD5X</h3>
+<ol style="padding-left:20px;margin:0">
+<li>Load the IFS: slot 1 green, 2 red, 3 black, 4 white.</li>
+<li>Print the <code>.gcode</code> files; the colors are already assigned.</li>
+<li>To change anything, open the matching <code>.3mf</code> project in Orca-Flashforge or Flash Studio and re-slice.</li>
+</ol>
+<p style="margin-top:10px">SPINO's head, jaw and sail are three-color. ANKY prints one color per part; use a white paint pen on the armor's spike tips and eyes (multicolor armor would be about 300 swaps). Its optional accent files are in <a href="https://github.com/adityavkk/RoboWars/tree/main/files/anky/multicolor">files/anky/multicolor</a>.</p></div>
+<div class="card"><h3>Hardware for the prints</h3>
+<ul style="padding-left:20px;margin:0">
+<li>Small self-tapping screws from the servo bags: horn to part</li>
+<li>Servo tab screws: servos into the drive pods, hinge frame and clamp bracket, and up into ANKY's armor pockets</li>
+<li>M3 x 30 bolt + nylon lock nut: SPINO's jaw pivot</li>
+<li>Dual Lock or strong velcro: ANKY's armor and SPINO's lid, so you can reach the battery</li>
+<li>CA glue (super glue) to lock horn to part and wheel to adapter</li>
+<li>Craft sticks under any printed foot glued to foam</li>
+<li>White and black paint pens for touch-ups</li>
+</ul></div>
+</div>
+</div></section>
+
+<section id="build"><div class="w">
+<h2>Build steps</h2>
+<p class="sub">Seven steps per bot, the same seven as the assembly videos. Steps 1 to 4 are almost the same for both bots, so build both bases side by side and drive them around before adding weapons.</p>
+<div class="grid2">
+<div>
+<h3 style="margin-top:0">ANKY-WRECKER</h3>
+<ol class="steps">
+<li><b>Build the foam box.</b> Glue the two floor layers together with a thin zig-zag of glue. Cut the drive notches into the side walls, centered 2 9⁄16 in (65 mm) from the back. Cut the two small notches into the top edge of the front wall, centered 2 3⁄16 in (56 mm) left and right of the middle: the claw servos sit in them. Hot glue the side walls against the floor edges and the front and rear walls on top of the floor, then run a second bead along each inside seam.</li>
+<li><b>Drive pod + 2 wheel servos.</b> Glue the drive pod to the floor in the middle, its open slots lined up with the wall notches. Drop the two 360° servos in, shafts pointing out through the notches. Four tab screws each into the pod walls.</li>
+<li><b>Horns, adapters, wheels.</b> Round horn on each spline with its center screw. Screw a wheel adapter onto each horn with 4 small screws. Push a TT wheel onto the D stub with a drop of CA.</li>
+<li><b>Battery + receiver.</b> 4xAA pack on the floor across the front, just ahead of the drive pod. Receiver on Dual Lock on the pod, between the two servos. Lay its two antenna tips inside the box, about 90° apart and away from the battery; foam doesn't block the signal. Plug in per the port table, then drive test.</li>
+<li><b>Tail + claw servos up into the armor.</b> Stand the armor right side up on two mugs, one under each side, so the underside is free. <b class="k">Tail:</b> bot on, left stick down. Screw the tail to the DS3218's horn on the bench, tail cocked back. Push the servo and tail straight up into the hip pocket; the tail threads through its groove. Dab of hot glue. <b class="k">Claws:</b> push each MG996R 180° up into its front fender pocket, shaft down, body toward the back. Four tab screws from below into the printed pilot holes.</li>
+<li><b>Claws on the horns.</b> Screw a horn into each claw's pocket. Flip SwA to closed, then press each claw onto its spline so the tips just touch, and drive the center screw from below. Flip SwA to open and set the end points. The spline only goes on in small steps, so finish the fit with end points or subtrim.</li>
+<li><b>Armor on. GRAB! SMASH!</b> Lower the armor straight down. The claw servo bodies drop into the front-wall notches, which lock it in place sideways. Dual Lock on the wall tops. Leave slack in the three servo leads so the armor can lift off for battery changes.</li>
+</ol>
+</div>
+<div>
+<h3 style="margin-top:0">SPINO-SNAPPER</h3>
+<ol class="steps">
+<li><b>Build the foam box.</b> Glue the two floor layers together, back edges flush. The top layer is ½ in shorter, leaving a step at the front: the jaw's ribs rest in that step, so the lip reaches the ground. Cut the drive notches into the side walls, centered 1⅞ in from the back. Hot glue the side walls against the floor edges and the rear wall on top of the floor, then run a second bead along each inside seam.</li>
+<li><b>Drive pod + 2 wheel servos.</b> Glue the drive pod to the floor at the back, its open slots lined up with the wall notches. Drop the two 360° servos in, shafts out, four tab screws each.</li>
+<li><b>Horns, adapters, wheels.</b> Same as ANKY: horn, adapter with 4 small screws, wheel pushed on with a drop of CA.</li>
+<li><b>Battery + receiver.</b> 4xAA pack on the floor just in front of the drive pod, across the middle. Receiver on Dual Lock in the middle of the pod, between the two servos. Antenna tips inside the box, laid forward and about 90° apart. Plug in and drive test.</li>
+<li><b>Hinge frame + lower jaw.</b> Glue the hinge frame to the floor on craft sticks, right in front of the battery, so the hinge sits about 5 in from the back. Drop the DS3218 into its cradle and screw the tabs. With the left stick down, screw a horn into the pocket of the jaw ear that sits next to the servo (near the middle, on the bot's left side) and push it onto the servo so the lip rests on the floor. M3 x 30 bolt through the other ear, out on the bot's right side, and the frame's pivot ear; lock nut snug but free.</li>
+<li><b>Lid + head.</b> Cut two sail slits in the lid, each about ½ in long and ⅛ in wide, running front to back. Both sit just over ⅝ in left of the lid's centerline. One starts 3⁄16 in from the lid's back edge and the other 1⅜ in from it. Lid on with Dual Lock. Glue the clamp bracket to the lid on a craft-stick pad and screw the MG996R 180° into it, shaft about 3⅛ in from the back of the box. Screw a horn into the head, then push the head onto the servo with the nose pointing up when SwB is up. The center screw goes in through the 8 mm hole in the head's left face.</li>
+<li><b>Sail on. SNAP!</b> Drop the sail's two tabs into the slits. Its raised ring should sit a business card's thickness from the head's round hub, lined up on the horn screw. Swing the head by hand through its whole range. Then hot glue the tabs from underneath and run glue along the sail's long pad. The ring holds the head straight when it gets hit from the side, so re-glue the sail if it ever wobbles.</li>
+</ol>
+</div>
+</div>
+
+<div class="grid2" style="margin-top:22px">
+<figure class="fig"><svg viewBox="0 0 330 160" role="img" aria-label="Cutting foam board">
+<rect x="20" y="70" width="290" height="22" class="foam"/>
+<line x1="20" y1="76" x2="310" y2="76" stroke="var(--mut)" stroke-width=".6" stroke-dasharray="2 2"/>
+<line x1="20" y1="86" x2="310" y2="86" stroke="var(--mut)" stroke-width=".6" stroke-dasharray="2 2"/>
+<rect x="40" y="58" width="150" height="12" fill="#b9bec9" stroke="#666"/>
+<text x="46" y="67">steel ruler on the keeper side</text>
+<polygon points="194,16 200,16 199,72 195,72" fill="#c0c6d0" stroke="#555"/>
+<rect x="190" y="0" width="14" height="22" rx="3" fill="var(--blue)"/>
+<line x1="197" y1="72" x2="197" y2="92" stroke="var(--org)" stroke-width="2"/>
+<text x="210" y="40">blade straight up, 90°</text>
+<text x="210" y="52" class="m">3 light passes, not 1 hard one</text>
+<text x="20" y="112">paper</text><text x="20" y="124">foam core</text><text x="20" y="136">paper</text>
+<path d="M54 109 L70 77 M70 121 L80 81 M54 133 L70 89" class="lead-l"/>
+<text x="140" y="124" class="m">snap off a fresh blade tip for every bot</text>
+</svg><figcaption>Cutting. A dull blade tears the foam. Cut on the mat with the ruler on the side you keep, so a slip only ruins scrap.</figcaption></figure>
+
+<figure class="fig"><svg viewBox="0 0 330 150" role="img" aria-label="Wheel stack exploded view">
+<rect x="10" y="45" width="50" height="60" rx="3" fill="#2b2d33"/><rect x="60" y="70" width="10" height="10" fill="#888"/>
+<text x="10" y="120" class="m">servo spline</text>
+<rect x="90" y="50" width="6" height="50" fill="#eee" stroke="#777"/><text x="80" y="40">horn</text>
+<text x="66" y="125" class="m">center screw first</text>
+<rect x="120" y="58" width="7" height="34" fill="var(--blue)"/><rect x="127" y="69" width="16" height="12" fill="var(--blue)"/>
+<text x="110" y="40">adapter</text><text x="104" y="135" class="m">4 small screws into horn</text>
+<rect x="175" y="20" width="36" height="110" rx="6" fill="#23252b"/><rect x="186" y="66" width="14" height="18" fill="#cfd5e6"/>
+<text x="220" y="40">TT wheel</text><text x="220" y="54" class="m">push on the D stub</text><text x="220" y="68" class="m">drop of CA glue</text>
+<rect x="240" y="72" width="22" height="6" fill="#aaa"/><text x="220" y="100" class="m">wheel screw (optional)</text>
+<path d="M70 75 H88 M98 75 H118 M145 75 H174 M212 75 H238" stroke="var(--org)" stroke-width="1.4" stroke-dasharray="4 3"/>
+</svg><figcaption>Wheel stack (step 3). No adapter handy? Drill the wheel center to fit the horn's boss and screw the horn straight to the wheel.</figcaption></figure>
+</div>
+<div class="note blue"><b>Gluing printed parts to foam.</b> Hot glue straight on foam paper peels off under load. Hot glue two craft sticks to the foam first, then glue the printed foot to the sticks. Use low-temp glue on foam; high-temp can melt the core.</div>
+</div></section>
+
+<section id="wiring" class="alt"><div class="w">
+<h2>Wiring: battery to receiver, receiver to servos</h2>
+<p class="sub">No ESC and no soldering. The receiver's pin rows share one power rail, so the battery plugged into any row powers every servo.</p>
+<div class="grid2">
+<figure class="fig"><svg viewBox="0 0 470 300" role="img" aria-label="Wiring diagram">
+<rect x="20" y="110" width="96" height="62" rx="6" fill="none" stroke="var(--bat)" stroke-width="2"/>
+<g fill="var(--bat)" fill-opacity=".35"><rect x="28" y="118" width="38" height="20" rx="3"/><rect x="70" y="118" width="38" height="20" rx="3"/><rect x="28" y="144" width="38" height="20" rx="3"/><rect x="70" y="144" width="38" height="20" rx="3"/></g>
+<text x="20" y="104" class="t">4xAA NiMH pack</text><text x="20" y="186" class="m">4.8 V nominal, with switch</text>
+<rect x="126" y="128" width="22" height="12" rx="2" fill="var(--card)" stroke="var(--ink)"/><text x="126" y="124" class="m">switch</text>
+<rect x="190" y="60" width="130" height="170" rx="8" fill="var(--rx)" fill-opacity=".18" stroke="var(--rx)" stroke-width="2"/>
+<text x="200" y="215" class="t">FS-iA6B receiver</text>
+<text x="200" y="201" class="m">antenna tips 90° apart</text>
+<g id="pins"></g>
+<path d="M116 134 H126 M148 134 H170 V75 H200" fill="none" stroke="#d33" stroke-width="2"/>
+<path d="M116 142 H170 V99 H200" fill="none" stroke="#333" stroke-width="2"/>
+<text x="156" y="54" class="m">B/VCC row</text>
+<g font-size="9">
+<text x="200" y="250" class="m">pin rows, top to bottom:</text>
+<text x="200" y="263" class="m">signal (orange) · + (red) · − (brown)</text>
+</g>
+<g id="servos"></g>
+</svg><figcaption>Plug each servo with brown to the edge of the receiver. Check the printing on your receiver; the − row is the one nearest the case edge.</figcaption></figure>
+
+<div>
+<table class="stack"><thead><tr><th>Port</th><th>ANKY-WRECKER</th><th>SPINO-SNAPPER</th><th>Control</th></tr></thead><tbody>
+<tr><td>CH1</td><td>Left drive</td><td>Left drive</td><td>Right stick (mixed)</td></tr>
+<tr><td>CH2</td><td>Right drive</td><td>Right drive</td><td>Right stick (mixed)</td></tr>
+<tr><td>CH3</td><td>Tail + club</td><td>Lower jaw</td><td>Left stick up/down</td></tr>
+<tr><td>CH4</td><td>(empty)</td><td>(empty)</td><td>Left stick sideways</td></tr>
+<tr><td>CH5</td><td>Left claw</td><td>Croc head</td><td>ANKY: SwA. SPINO: SwB</td></tr>
+<tr><td>CH6</td><td>Right claw</td><td>(empty)</td><td>ANKY: SwA, reversed</td></tr>
+<tr><td>B/VCC</td><td>Battery</td><td>Battery</td><td>Bind plug goes here first</td></tr>
+</tbody></table>
+<div class="note"><b>Power budget.</b> Four AA NiMH cells (2000 mAh or more) run either bot for 15 to 25 minutes of fighting. ANKY has 5 servos on one pack. If the receiver light blinks or the bot twitches when the claws, tail and wheels all work at once, swap in a fresh pack and don't hold the claws squeezed shut for long. Never use alkaline AAs in the bots; they sag under servo load. Each radio takes another 4 AA.</div>
+<div class="note blue"><b>Wire tidy.</b> Servo leads are long. Fold extra length and zip-tie it, and keep wires away from the wheels and the weapons. On ANKY, leave enough slack for the armor to lift off with its three servos still plugged in. Mount the receiver with Dual Lock or a dab of hot glue on its back, never over the pins.</div>
+</div>
+</div>
+</div></section>
+
+<section id="radio"><div class="w">
+<h2>Radio setup on the FS-i6X</h2>
+<p class="sub">Do this once per radio on Thursday. Hold <span class="menu">OK</span> to open the menu, <span class="menu">UP</span>/<span class="menu">DOWN</span> to move, <span class="menu">OK</span> to enter, hold <span class="menu">CANCEL</span> to save and go back. Wheels off the floor while testing.</p>
+<div class="grid2">
+<ol class="steps">
+<li><b>Bind.</b> Push the bind plug into <b>B/VCC</b>, plug the battery into any CH row and switch on: the receiver light blinks fast. Hold <span class="menu">BIND KEY</span> on the radio while turning it on. When the light goes solid, pull the bind plug and power-cycle both.</li>
+<li><b>Name the model.</b> <span class="menu">System → Model name</span>: ANKY on one radio, SPINO on the other. Put tape labels on radios and bots too.</li>
+<li><b>Output mode.</b> <span class="menu">System → RX setup → Output mode</span>: PWM. Leave the rest.</li>
+<li><b>Tank mix.</b> <span class="menu">Functions → Elevon</span>: On. Set elevator 100%, aileron 50%. Now the right stick drives: up goes forward, sideways spins.</li>
+<li><b>Fix direction.</b> If stick-up spins it instead of driving forward, reverse one drive channel in <span class="menu">Functions → Reverse</span> (CH1 or CH2). If forward drives backward, reverse both.</li>
+<li><b>Stop the creep.</b> Sticks centered, wheels should be still. If one creeps, nudge <span class="menu">Functions → Subtrim</span> for that channel until it stops.</li>
+<li><b>Switches for the extra weapons.</b> <span class="menu">Functions → Aux. channels</span>. ANKY: CH5 = SwA and CH6 = SwA, then reverse CH6 in <span class="menu">Functions → Reverse</span> so both claws close together. SPINO: CH5 = SwB. Never assign the VrA/VrB knobs; they're easy to bump.</li>
+</ol>
+<ol class="steps" start="8" style="counter-reset:s 7">
+<li><b>End points.</b> <span class="menu">Functions → End points</span>. ANKY CH3: raise to 120% each side for the full 160° tail swing. ANKY CH5 and CH6: start near 50% and trim until the claw tips just touch when closed and sit along the sides when open. SPINO CH3: down end where the lip just rests on the floor, up end where the jaw stops short of the lid. SPINO CH5: start near 50% so the head stops just above the jaw. A stalled servo cooks itself, so always stop short.</li>
+<li><b>Weapon rest.</b> Left stick (CH3) does not spring back. Stick fully down = weapon at rest: ANKY's tail cocked up behind, SPINO's lip on the floor. Switches up = claws open, head open. If either is backwards, reverse that channel.</li>
+<li><b>Failsafe.</b> <span class="menu">Functions → Failsafe</span>. For CH1 and CH2: pick the channel, turn it On, hold the right stick centered, hold <span class="menu">CANCEL</span> to save. For CH3, CH5, CH6: set them at the rest position the same way. Test: switch the radio off, the bot must stop and park its weapons.</li>
+<li><b>Startup habit.</b> Radio on first, then bot. Bot off first, then radio. The radio warns if switches aren't up or the left stick isn't down; that's on purpose.</li>
+</ol>
+</div>
+</div></section>
+
+<section id="test" class="alt"><div class="w">
+<h2>Thursday bench test, then fight night</h2>
+<div class="grid2">
+<div class="card"><h3>Bench test checklist</h3>
+<ul class="check" id="checks"></ul>
+<p style="margin-top:12px;font-size:14px;color:var(--mut)">Ticks are saved in this browser only.</p></div>
+<div class="card"><h3>Arena and rules</h3>
+<ul style="padding-left:20px;margin:0">
+<li>Arena: a 4 x 4 ft patch of hard floor, walls from flattened boxes taped into a ring at least 6 in tall.</li>
+<li>Rounds of 2 minutes. Win by flipping the other bot so it can't move for a count of 10, pushing it out, or a judge's call on aggression at time.</li>
+<li>ANKY can get back up on its own: claws closed, then tail. SPINO can't, so a flipped SPINO starts the count of 10.</li>
+<li>Hands out of the arena while bots are on. Switch bots off before picking them up.</li>
+<li>Pit stops between rounds: hot glue repairs, fresh batteries, horn screws checked, SPINO's sail glue checked.</li>
+<li>Safety glasses for whoever is closest; printed parts can snap.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section id="videos"><div class="w">
+<h2>Tutorials worth watching first</h2>
+<p class="sub">Each opens on YouTube. Titles and channels checked; watch the radio ones with your own radio in hand.</p>
+<div id="vids"></div>
+</div></section>
+
+<section id="shop" class="alt"><div class="w">
+<h2>Shopping list</h2>
+<p class="sub">An online order covers the electronics for both bots. The rest comes from a craft or hardware store.</p>
+<div class="grid2">
+<div><h3 style="margin-top:0">Amazon kit (both bots)</h3>
+<table class="stack"><thead><tr><th>Item</th><th>Qty</th><th>Used for</th></tr></thead><tbody>
+<tr><td>FlySky FS-i6X + FS-iA6B</td><td>2</td><td>One radio per bot</td></tr>
+<tr><td>MG996R 360° continuous, 2-pack</td><td>2</td><td>Drive, 2 per bot</td></tr>
+<tr><td>DS3218 20 kg 270°</td><td>2</td><td>ANKY tail, SPINO lower jaw</td></tr>
+<tr><td>MG996R 180°, 4-pack</td><td>1</td><td>2 ANKY claws, SPINO head, 1 spare</td></tr>
+<tr><td>65 mm TT rubber wheels, 4-pack</td><td>2</td><td>2 per bot, 4 spares</td></tr>
+<tr><td>4xAA holder with switch and JR plug, 2-set</td><td>1</td><td>Bot battery</td></tr>
+<tr><td>AA NiMH cells + charger</td><td>16+</td><td>4 per bot, 4 per radio</td></tr>
+</tbody></table></div>
+<div><h3 style="margin-top:0">Craft and hardware store</h3>
+<table class="stack"><thead><tr><th>Item</th><th>Qty</th><th>Link</th></tr></thead><tbody>
+<tr><td>Foam board 20 x 30 in, 3/16 in</td><td>4 sheets</td><td>Craft aisle</td></tr>
+<tr><td>Elmer's dual-temp glue gun</td><td>1</td><td><a href="https://www.target.com/p/-/A-51605448">Target</a></td></tr>
+<tr><td>Surebonder full-size glue sticks</td><td>1 pack</td><td><a href="https://www.target.com/p/-/A-1005133632">Target</a></td></tr>
+<tr><td>18 x 24 in cutting mat</td><td>1</td><td><a href="https://www.target.com/p/-/A-86267721">Target</a></td></tr>
+<tr><td>ScotchBlue painter's tape</td><td>1</td><td><a href="https://www.target.com/p/-/A-13805470">Target</a></td></tr>
+<tr><td>Hobby knife + spare blades, steel ruler</td><td>1 each</td><td>Michaels or Hobby Lobby</td></tr>
+<tr><td>Craft sticks, zip ties, Dual Lock or velcro</td><td>1 pack each</td><td>Target or Walmart</td></tr>
+<tr><td>White and black paint pens</td><td>1 each</td><td>Michaels or Target craft aisle</td></tr>
+<tr><td>M3 x 30 bolt + nylon lock nut</td><td>2 (1 spare)</td><td>Home Depot, Buffalo Rd</td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<footer><div class="w">
+<p>STL files and slicer projects are in the <a href="https://github.com/adityavkk/RoboWars/tree/main/files">files folder</a> of the GitHub repo, one folder per bot with a print sheet. They are generated by Python scripts (manifold3d) that use the horn helpers in <code>make_parts.py</code> (a copy is published beside this page as <a href="make_parts.py.txt">make_parts.py.txt</a>). Renders and videos come from a Blender model of the same parts, checked for collisions through every weapon swing. Video titles and channels were checked; the videos themselves were not reviewed in full. Prices and stock on retailer pages change; check before buying.</p>
+</div></footer>
+
+<script>
+{
+const V=[
+ ["Radio setup",[
+  ["LJOhL6DVads","Mix Flysky fs-i6 for robot tank steering","Team Panic","The elevon tank mix, done on the same radio family."],
+  ["E4lvE6wsPSU","Robot Builder's essential Flysky FS-i6 guide","Team Cryptid Robotics","Whole robot setup walkthrough: mixes, switches, reverse."],
+  ["e4u_dEKP5Rs","Bind a Flysky FS i6X radio and a FS iA6B receiver","FabLab La Côte","Exactly our radio and receiver. Watch before step 1."],
+  ["Iue8eSh5VA0","FlySky FS-i6X Elevons Setup Guide","RCwithAdam","Shows the Elevon menu screens up close."],
+  ["4N_hHfpEoHY","FS-i6X Failsafe Set Up in 2 Minutes","MooreTech","Failsafe so the bot stops when the radio dies."]]],
+ ["Foam work",[
+  ["I41GhsihU1o","How to properly cut Foam board / Foam core?","Bahar Miniature","Clean straight cuts, the single most useful skill here."],
+  ["0Hozufm-G9Y","How to easily bend and curve foamboard","David Pride","Score-and-fold corners make stronger boxes than butt joints."],
+  ["Wgaz6vyJRoQ","Hot Glue Gun High Temp vs Low Temp","Artistoria","Why low temp on foam: high temp can melt the core."],
+  ["i0S4epTCmss","Flite Test - FT Simple Storch - Build","FliteTest","Foam-board building techniques, glue beads and reinforcing."]]],
+ ["Servos and drive",[
+  ["aO-nAtUaVxc","FS5103R 360 degree Continuous Rotation Servo + Wheel","Cytron Technologies","What a continuous servo does with a wheel on it."]]],
+ ["Weapons and inspiration",[
+  ["-s6HhwlJlWw","Making My First Combat Robot! (Antweight Flipper)","Robot Combat Nerd","A first flipper build, start to fights."],
+  ["zsy_6jTpZOI","Antweight combat robots - Flipper","The DIY Comrades","3D printed flipper running on a FlySky radio."],
+  ["tVU37XdeWqY","Flipper Mechanism for Antweight Robot","The Mechanix","Close-up of a servo flipper linkage."],
+  ["sOVg2VdePmQ","Combat robot (150g) Sky Hammer - weapon mechanism testing","jaemus56","A small hammer bot, similar idea to the axe."],
+  ["j0zdFZR0euI","Viper Lifter vs Plastic Wedge - 1 lb antweight","Kaylee Ann Bruijn","Real fight footage: lifter against a printed wedge."],
+  ["BvNRtRuOALw","3D Print your own mini battlebot!","Maker's Muse","Printed mini bot tutorial with good print tips."],
+  ["P7PADz8dfto","How to Build a Combat Robot Arena","Team Just 'Cuz Robotics","Arena ideas; ours is the cardboard version."]]],
+ ["AD5X printing",[
+  ["35DpMT3fjPU","How to Use AD5X for Multicolor Printing","FLASHFORGE","Official multicolor basics."],
+  ["qAIh2ZQ2JXU","How to Do Multicolor 3D Prints on the Flashforge AD5X Using OrcaSlicer","Figure Feedback","Assigning colors to parts in OrcaSlicer."],
+  ["obYoK7iGzuo","AD5X Color Paint Tool","Rob Thomason","Paint colors onto a single-body part instead."],
+  ["pDM9kGvNt-M","Orca FlashForge Setting for AD5X","DDD Projects","Slicer settings walkthrough."]]]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById('vids').innerHTML=V.map(([g,l])=>`<h3>${esc(g)}</h3><div class="vids">${l.map(([id,t,c,n])=>`<a class="vid" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><div class="th"><img src="thumbs/v_${id}.jpg" alt="" loading="lazy"></div><div class="tx"><b>${esc(t)}</b><small>${esc(c)}</small><em>${esc(n)}</em></div></a>`).join('')}</div>`).join('');
+
+const C=["Both radios bound, named ANKY and SPINO, and labeled","Right stick drives each bot forward, back, spin","Wheels sit still with sticks centered (subtrim)","ANKY: SwA opens and closes both claws together; tips just touch","ANKY: tail swings the full arc, club lands in front of the nose, nothing stalls","ANKY: on its back, SwA closed then left stick up rolls it upright","ANKY: claws + tail + drive together without a receiver reset","SPINO: lip on the floor at rest; jaw flips without stalling","SPINO: SwB snaps the head; teeth stop just above the jaw","SPINO: sail glued solid, ring a business card off the head hub","Radio off: drive stops, weapons park (failsafe)","Printed parts fit horns; wheel adapter fits TT wheel","Spare horn screws, CA glue, AA cells, paint pens packed"];
+let saved={};try{saved=JSON.parse(localStorage.getItem('fbb3-checks')||'{}')}catch(e){}
+const ul=document.getElementById('checks');
+ul.innerHTML=C.map((t,i)=>`<li><input type="checkbox" id="c${i}" ${saved[i]?'checked':''}><label for="c${i}">${esc(t)}</label></li>`).join('');
+ul.addEventListener('change',e=>{saved[e.target.id.slice(1)]=e.target.checked;try{localStorage.setItem('fbb3-checks',JSON.stringify(saved))}catch(err){}});
+
+const pins=document.getElementById('pins'),sv=document.getElementById('servos');
+const labs=["CH1","CH2","CH3","CH4","CH5","CH6","B/VCC"];
+let ph='';
+labs.forEach((l,i)=>{const x=204+i*16;ph+=`<text x="${x+5}" y="150" text-anchor="middle" transform="rotate(-90 ${x+5} 150)" style="font-size:8px">${l}</text>`;[0,1,2].forEach(r=>{ph+=`<rect x="${x}" y="${70+r*12}" width="10" height="10" rx="1.5" fill="${['#f08a24','#d33','#6b4a2b'][r]}"/>`})});
+pins.innerHTML=ph;
+const S=[["CH1","left drive",0],["CH2","right drive",1],["CH3","tail / jaw",2],["CH5","L claw / head",4],["CH6","right claw",5]];
+let sh='';
+S.forEach(([c,n,i],k)=>{const x=209+i*16,y=40+k*36;sh+=`<path d="M${x} 70 V${56-k*4} H352 V${y+12} H372" fill="none" stroke="#f08a24" stroke-width="1.4" opacity=".9"/><rect x="372" y="${y}" width="40" height="24" rx="3" fill="#2b2d33"/><text x="418" y="${y+10}" class="t">${c}</text><text x="418" y="${y+21}" class="m">${esc(n)}</text>`});
+sv.innerHTML=sh;
+}
+</script>
+<script>
+{const vs=[...document.querySelectorAll('#watch video')];let gone=0;
+vs.forEach(v=>v.addEventListener('error',()=>{v.closest('figure').hidden=true;if(++gone===vs.length)document.getElementById('vpending').hidden=false},true));}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const G=0x1f5a34,R=0xd42a20,K=0x2a2a2e,W=0xf2f1ec;
+const P=[
+ {id:"anky_armor",n:"ANKY armor",f:[["anky_A_armor_red",R],["anky_A_armor_white",W],["anky_A_armor_black",K]],q:"1",bot:"ANKY-WRECKER",s:"208 x 190 x 48 mm",d:"The lid and the mount for all three weapon servos: the tail DS3218 pushes up into the hip pocket, the claw servos into the two front fenders. Knobby armor, side spikes, beaked head with eyes, hazard band. Biggest print: about 179 g and 5.5 h (plate 02). Default print is all red (A_armor.stl); the white and black parts shown here are optional accent files, or paint pen."},
+ {id:"anky_tail",n:"ANKY tail",f:[["anky_A_tail_red",R],["anky_A_tail_white",W],["anky_A_tail_black",K]],q:"1",bot:"ANKY-WRECKER",s:"144 x 143 x 12 mm",d:"Scorpion-arch tail with the two-lobed bone club, on CH3. Screws to the DS3218 horn. Prints on its side. A white club is the cheapest color upgrade (about 63 swaps)."},
+ {id:"anky_claw_l",n:"ANKY claw L",f:[["anky_A_claw_L_green",G],["anky_A_claw_L_white",W]],q:"1",bot:"ANKY-WRECKER",s:"69 x 69 x 10 mm",d:"Left pincer on CH5. Hangs under the left fender, screwed to the horn from below. White tips and spikes are optional accents."},
+ {id:"anky_claw_r",n:"ANKY claw R",f:[["anky_A_claw_R_green",G],["anky_A_claw_R_white",W]],q:"1",bot:"ANKY-WRECKER",s:"70 x 68 x 10 mm",d:"Mirror of the left claw, on CH6 (reversed, same switch)."},
+ {id:"spino_head",n:"SPINO head",f:[["spino_A_upper_jaw",G],["spino_A_upper_jaw_white_accent",W],["spino_A_upper_jaw_black_accent",K]],q:"1",bot:"SPINO-SNAPPER",s:"164 x 38 x 17 mm",d:"The snapping croc head on CH5. 14 mm thick with a raised brow, eye, nostril and snout ridge, and white teeth. Prints flat on its left face. The longest SPINO print (3.5 h, 68 color swaps); print it first."},
+ {id:"spino_jaw",n:"SPINO lower jaw",f:[["spino_A_lower_jaw",G],["spino_A_lower_jaw_white_accent",W],["spino_A_lower_jaw_black_accent",K]],q:"1",bot:"SPINO-SNAPPER",s:"140 x 130 x 37 mm",d:"The lifter and flipper on CH3. The inner ear (bot's left, next to the servo) takes the DS3218 horn; the outer ear on the bot's right takes the M3 pivot bolt. Prints top face down; teeth, rivets and the hazard band are the accents. Bevelled lip slides under opponents."},
+ {id:"spino_sail",n:"SPINO sail",f:[["spino_sail",R],["spino_sail_white_accent",W],["spino_sail_black_accent",K]],q:"1",bot:"SPINO-SNAPPER",s:"130 x 109 x 6 mm",d:"Glued to the lid by 2 tabs and a long pad. White spines and bone knobs, hazard band along the bottom. Its raised ring sits next to the head's hub and keeps the head straight when it gets hit from the side."},
+ {id:"hinge_frame",n:"Hinge frame",f:[["hinge_frame",K]],q:"1",bot:"SPINO-SNAPPER",s:"62 x 125 x 28 mm",d:"Jaw servo cradle and the passive pivot ear in one piece, so the hinge is always lined up. The servo drops in from the top."},
+ {id:"clamp_bracket",n:"Clamp bracket",f:[["clamp_bracket",K]],q:"1",bot:"SPINO-SNAPPER",s:"62 x 44 x 34 mm",d:"Holds the head servo on its side on top of the lid. Foot glues to the lid on craft sticks."},
+ {id:"drive_pod",n:"Drive pod",f:[["drive_pod",K]],q:"2 (1 per bot)",bot:"Both",s:"64 x 142 x 28 mm",d:"Both drive servos drop in from the top and screw to the end walls, so the wheels always line up. Glues to the floor. The receiver sits in the middle."},
+ {id:"wheel_adapter",n:"Wheel adapter",f:[["wheel_adapter",K]],q:"4 (+1 test)",bot:"Both",s:"30 x 30 x 14 mm",d:"Screws to the round horn; the D stub fits the 65 mm TT wheel bore. Print one first to check horn size."}
+];
+const box=document.getElementById('view'),msg=document.getElementById('vmsg'),list=document.getElementById('plist'),info=document.getElementById('pinfo');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+list.innerHTML=P.map((p,i)=>`<button type="button" id="pb-${p.id}" data-i="${i}" aria-pressed="false">${esc(p.n)}</button>`).join('');
+const hex=c=>'#'+c.toString(16).padStart(6,'0');
+let Rr,Sc,Cm,Ct,Gp,tok=0;
+function setup(){
+ if(!window.THREE||!THREE.OrbitControls){msg.textContent='3D viewer could not load. The STL files are in the files folder of the GitHub repo.';return false}
+ Rr=new THREE.WebGLRenderer({antialias:true,alpha:true});Rr.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(Rr.domElement);
+ Sc=new THREE.Scene();Cm=new THREE.PerspectiveCamera(32,1,1,4000);Cm.up.set(0,0,1);
+ Sc.add(new THREE.HemisphereLight(0xffffff,0x3a4566,0.9));const d=new THREE.DirectionalLight(0xffffff,0.75);d.position.set(150,-200,300);Sc.add(d);
+ const g=new THREE.GridHelper(220,22,0x8894b8,0xc4cbe0);g.rotation.x=Math.PI/2;g.material.transparent=true;g.material.opacity=.5;Sc.add(g);
+ Ct=new THREE.OrbitControls(Cm,Rr.domElement);Ct.enableDamping=true;
+ const ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;Rr.setSize(w,h,false);Cm.aspect=w/h;Cm.updateProjectionMatrix()});ro.observe(box);
+ (function loop(){requestAnimationFrame(loop);Ct.update();Rr.render(Sc,Cm)})();
+ return true;
+}
+function show(i){
+ const p=P[i];
+ list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
+ info.innerHTML=`<h3>${esc(p.n)}</h3><dl><dt>Bot</dt><dd>${esc(p.bot)}</dd><dt>Print</dt><dd>${esc(p.q)}</dd><dt>Size</dt><dd>${esc(p.s)}</dd><dt>Files</dt><dd>${p.f.map(([f,c])=>`<span class="swatch" style="background:${hex(c)}"></span><code>${esc(f.replace(/^(anky|spino)_/,''))}.stl</code>`).join('<br>')}</dd></dl><p>${esc(p.d)}</p>`;
+ if(!Rr)return;
+ const my=++tok;msg.textContent='Loading…';
+ if(Gp){Sc.remove(Gp);Gp.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+ Gp=new THREE.Group();Sc.add(Gp);
+ Promise.all(p.f.map(([f,c])=>fetch('mesh/'+f+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{if(my!==tok)return;let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(d.v,3));geo.setIndex(d.i);geo=geo.toNonIndexed();geo.computeVertexNormals();Gp.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.05})))}))).then(()=>{
+  if(my!==tok)return;
+  const bb=new THREE.Box3().setFromObject(Gp),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+  Gp.position.set(-c.x,-c.y,-bb.min.z);
+  const r=Math.max(sz.x,sz.y,sz.z);
+  Ct.target.set(0,0,sz.z/2);Cm.position.set(r*1.1,-r*1.6,r*1.2);Cm.near=r/50;Cm.far=r*40;Cm.updateProjectionMatrix();
+  msg.textContent='Shown in print orientation and filament colors. Grid = AD5X bed, 10 mm squares.';
+ }).catch(()=>{msg.textContent='Could not load this part file.'});
+}
+setup();
+list.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+show(0);
+}
+</script>
+</body>
+</html>

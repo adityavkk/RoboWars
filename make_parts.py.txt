@@ -1,0 +1,370 @@
+"""Foam battle bot printable parts, v2: TRICERA-DOZER and REX-CAVATOR.
+Run: uv run --with manifold3d --with numpy python make_parts.py
+
+All sizes mm. Every part is exported already sitting on the bed in its print
+orientation. Parts named *_accent.stl overlap nothing; load them with the
+matching main STL as one multi-part object in Orca-Flashforge to give the
+accent its own filament color on the AD5X.
+
+MEASURE FIRST (calipers or a ruler) and edit the values below:
+  HORN_D       outer diameter of the round disc horn you will use
+  HORN_HOLE_R  distance from horn center to the ring of holes you will screw through
+
+Per bot:   drive_pod x1, wheel_adapter x2 (same for both bots)
+TRICERA-DOZER: hinge_frame, dozer_blade (+stripes), clamp_bracket, tricera_head (+horns, +eye)
+REX-CAVATOR:   weapon_deck, rex_boom (+skull, +stripes), rex_jaw (+teeth), tiny_arm_left/right (+claws), rex_tail (+spikes)
+"""
+import math, os, struct
+import numpy as np
+import manifold3d as m
+
+M, CS = m.Manifold, m.CrossSection
+Q = 64  # circle quality
+
+# ---------- parameters ----------
+CLR = 0.3            # print clearance per side
+HORN_D = 24.0        # MEASURE: round disc horn diameter (MG996R bag disc ~24, DS3218 metal disc ~25)
+HORN_T = 2.2         # pocket depth (keep under horn disc thickness)
+HORN_HOLE_R = 8.0    # MEASURE: radius of horn hole ring used for screws
+HUB_R = HORN_D / 2 + 4.0
+PILOT = 1.8          # pilot for the small self-tapping screws in the servo bag
+SERVO_L, SERVO_W = 40.8, 20.2      # MG996R / DS3218 body
+TAB_DX, TAB_DY = 49.5, 10.0        # tab hole spacing
+TAB_HOLE = 3.4                     # M3 clearance (servo bag screws pass too)
+TAB_T = 2.5                        # servo mounting tab thickness
+SHAFT_C = SERVO_L / 2 - 10.2       # shaft offset from body center along length
+D_SHAFT, D_FLAT = 5.35, 3.65       # TT wheel D bore (5.4 dia, 3.7 across flat)
+M3 = 3.3
+EAR_DRIVE = 10.0     # flipper: inner face of horn ear, mm right of center
+EAR_PASSIVE = 50.0   # flipper: inner face of bolt ear, mm left of center
+FLIP_SHAFT_H = 18.0  # flip hinge height above the floor top (hinge_frame)
+POD_SH = 18.5        # drive shaft height above the floor top (axle 32.5 mm, floor 2 x 5 mm on 4 mm clearance)
+CLAMP_SH = 30.0      # clamp shaft height above the lid (clamp_bracket)
+TOWER_SH = 44.0      # axe shaft height above the weapon deck top
+SLAP_X, SLAP_Y = 160.0, 55.0   # tiny-arm servo shafts on the weapon deck (bot frame)
+TOWER_X = 138.0      # axe shaft x on the weapon deck (bot frame)
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stl")
+
+
+# ---------- helpers ----------
+def circ(r, x=0.0, y=0.0, q=Q):
+    return CS.circle(r, q).translate([x, y])
+
+def rrect(w, h, r, x=0.0, y=0.0):
+    return CS.square([w - 2 * r, h - 2 * r], True).offset(r, m.JoinType.Round, 2.0, 32).translate([x, y])
+
+def poly(pts):
+    a = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
+    return CS([pts if a > 0 else pts[::-1]])
+
+def hull(*css):
+    return CS.batch_hull(list(css))
+
+def cyl(h, r, x=0.0, y=0.0, z=0.0, q=Q):
+    return M.cylinder(h, r, r, q).translate([x, y, z])
+
+def box(x0, y0, z0, x1, y1, z1):
+    return M.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
+
+def ext(cs, h, z=0.0):
+    return cs.extrude(h).translate([0, 0, z])
+
+def yz_profile(cs, x0, x1):
+    """2D profile drawn as (u=y, v=z), extruded along x from x0 to x1."""
+    return cs.extrude(x1 - x0).transform(np.array([[0, 0, 1, x0], [1, 0, 0, 0], [0, 1, 0, 0]], float))
+
+def xz_profile(cs, y0, y1):
+    """2D profile drawn as (u=x, v=z), extruded along y from y0 to y1."""
+    return cs.extrude(y1 - y0).transform(np.array([[1, 0, 0, 0], [0, 0, -1, y1], [0, 1, 0, 0]], float))
+
+def union(items):
+    out = items[0]
+    for i in items[1:]:
+        out = out + i
+    return out
+
+def ycyl(r, x, z, y0, y1, q=32):
+    """Cylinder along y."""
+    return M.cylinder(y1 - y0, r, r, q).rotate([-90, 0, 0]).translate([x, y0, z])
+
+def hexagon(af, x=0.0, y=0.0):
+    return CS.circle(af / 2 / math.cos(math.pi / 6), 6).translate([x, y])
+
+def horn_cut(top_z, x=0.0, y=0.0):
+    """Horn pocket from the top face at top_z, center screwdriver hole, 4 pilot holes."""
+    c = cyl(HORN_T + 0.01, HORN_D / 2 + CLR, x, y, top_z - HORN_T)
+    c += cyl(top_z + 2, 4.0, x, y, -1)
+    for a in range(0, 360, 90):
+        r = math.radians(a + 45)
+        c += cyl(top_z + 2, PILOT / 2, x + HORN_HOLE_R * math.cos(r), y + HORN_HOLE_R * math.sin(r), -1, 16)
+    return c
+
+def servo_window(cx, cy, along_x=True):
+    """Body cutout + 4 tab holes, 2D."""
+    if along_x:
+        w = CS.square([SERVO_L + 2 * CLR, SERVO_W + 2 * CLR], True).translate([cx, cy])
+        holes = [circ(TAB_HOLE / 2, cx + sx * TAB_DX / 2, cy + sy * TAB_DY / 2, 24) for sx in (-1, 1) for sy in (-1, 1)]
+    else:
+        w = CS.square([SERVO_W + 2 * CLR, SERVO_L + 2 * CLR], True).translate([cx, cy])
+        holes = [circ(TAB_HOLE / 2, cx + sy * TAB_DY / 2, cy + sx * TAB_DX / 2, 24) for sx in (-1, 1) for sy in (-1, 1)]
+    out = w
+    for h in holes:
+        out = out + h
+    return out
+
+def save(name, man):
+    os.makedirs(OUT, exist_ok=True)
+    mesh = man.to_mesh()
+    v = np.asarray(mesh.vert_properties)[:, :3].astype(np.float32)
+    t = np.asarray(mesh.tri_verts).astype(np.int64)
+    tri = v[t]
+    n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    rec = np.zeros(len(t), dtype=[("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")])
+    rec["n"], rec["v"] = n, tri
+    with open(os.path.join(OUT, name + ".stl"), "wb") as f:
+        f.write(b"foam-bot " + name.encode()[:70].ljust(71))
+        f.write(struct.pack("<I", len(t)))
+        f.write(rec.tobytes())
+    b = man.bounding_box()
+    print(f"{name:22s} {b[3]-b[0]:6.1f} x {b[4]-b[1]:6.1f} x {b[5]-b[2]:5.1f} mm  {man.volume()/1000:5.1f} cm3")
+
+
+
+def servo_bracket(shaft_h, vertical, body_back=False):
+    """L bracket: vertical plate holds the servo, foot glues to the deck.
+    Printed lying on the plate face. shaft_h = shaft height above the foot underside."""
+    t, foot_d = 4.0, 34.0
+    # The shaft is always at x=0. Plate, foot and gussets are centered on the servo body.
+    if vertical:  # servo length vertical, shaft near the top (axe tower)
+        cx, yc = 0.0, shaft_h - SHAFT_C
+        w, h = 36.0, yc + 31
+        plate = rrect(w, h, 3, cx, h / 2) - servo_window(cx, yc, along_x=False)
+    else:         # servo length horizontal (flipper, clamp); body sits on +x side of the shaft
+        cx, yc = (-SHAFT_C if body_back else SHAFT_C), shaft_h
+        w, h = 62.0, yc + 14
+        plate = rrect(w, h, 3, cx, h / 2) - servo_window(cx, yc, along_x=True)
+    x0, x1 = cx - w / 2, cx + w / 2
+    body = ext(plate, t)
+    body += box(x0, 0, 0, x1, t, foot_d)                         # foot
+    g = poly([(t, t), (t, min(h - 2, foot_d - 2)), (foot_d - 2, t)])
+    gw = 4.0
+    body += yz_profile(g, x0, x0 + gw) + yz_profile(g, x1 - gw, x1)
+    for x in (x0 + 10, x1 - 10):
+        body -= M.cylinder(t + 2, 1.8, 1.8, 16).rotate([-90, 0, 0]).translate([x, -1, foot_d - 10])
+    return body
+
+
+def wheel_adapter():
+    """Bolts to the round horn, D-stub plugs into the 65 mm TT wheel."""
+    t = 4.0
+    d = ext(circ(HUB_R - 1), t)
+    d -= cyl(2.4, 4.5, z=-0.01)                                   # clears horn center screw head
+    for a in range(0, 360, 90):
+        r = math.radians(a + 45)
+        x, y = HORN_HOLE_R * math.cos(r), HORN_HOLE_R * math.sin(r)
+        d -= cyl(t + 2, 1.2, x, y, -1, 16)                       # M2 screw clearance
+        d -= cyl(2, 2.4, x, y, t - 1.4, 24)                      # head counterbore
+    stub = (circ(D_SHAFT / 2) ^ CS.square([D_FLAT, D_SHAFT + 1], True))
+    d += ext(circ(5.0), 1.5, t)
+    d += ext(stub, 8.5, t + 1.5)
+    d -= cyl(20, 0.9, z=-1, q=16)                                 # wheel screw pilot
+    return d
+
+
+# ---------- shared parts ----------
+def drive_pod():
+    """One per bot. Both drive servos drop in from the top and screw to the end walls.
+    Frame: x along the bot (0 = servo body center), y across (tab planes at |y| = 68), z up from the floor top."""
+    t, L, W = 3.0, 64.0, 142.0
+    H = POD_SH + 9   # low walls clear the flipper lid
+    pod = ext(rrect(L, W, 4), t) - ext(rrect(34, 88, 8), t + 2, -1)
+    for s in (1, -1):
+        y0, y1 = (68.0, 71.0) if s > 0 else (-71.0, -68.0)
+        wall = box(-L / 2, y0, 0, L / 2, y1, H)
+        wall -= box(-(SERVO_L / 2 + CLR), y0 - 1, POD_SH - SERVO_W / 2 - CLR, SERVO_L / 2 + CLR, y1 + 1, H + 1)
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                wall -= ycyl(TAB_HOLE / 2, sx * TAB_DX / 2, POD_SH + sz * TAB_DY / 2, y0 - 1, y1 + 1, 24)
+        g = poly([(y0 if s > 0 else y1, t), (y0 if s > 0 else y1, t + 13), ((y0 - 16) if s > 0 else (y1 + 16), t)])
+        for x in (-L / 2, L / 2 - 3):
+            wall += yz_profile(g, x, x + 3)
+        pod += wall
+    return pod
+
+# wheel_adapter is shared too (defined below, unchanged from v1)
+
+
+# ---------- TRICERA-DOZER ----------
+def hinge_frame():
+    """Flip servo cradle + passive M3 pivot in one piece. Glue to the floor.
+    Frame: x forward (0 = hinge axis), y across (bot Y), z up from the floor top. Hinge at z = FLIP_SHAFT_H."""
+    t, Z = 3.0, FLIP_SHAFT_H
+    tab_y = EAR_DRIVE + 6 - HORN_T + 15 + TAB_T  # cradle face = underside of the servo tabs (horn face 15 mm above the tab top)
+    cx = -SHAFT_C                                 # servo body center, behind the hinge
+    # C-shaped base: under the cradle, under the bolt ear, and a strip joining them (battery fits behind)
+    base = ext(rrect(62, 40, 4, cx, 42) + rrect(30, 28, 4, 0, -49) + rrect(28, 112, 4, 0, -6), t)
+    # cradle: U-slot open at the top so the servo drops in
+    cr = box(cx - 31, tab_y, 0, cx + 31, tab_y + t, Z + 10)      # top stays 1 mm under the foam lid
+    cr -= box(cx - SERVO_L / 2 - CLR, tab_y - 1, Z - SERVO_W / 2 - CLR, cx + SERVO_L / 2 + CLR, tab_y + t + 1, Z + 30)
+    cr -= box(cx + SERVO_L / 2 + CLR, tab_y - 1, Z + 8, cx + 32, tab_y + t + 1, Z + 30)   # low front post clears the blade
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            cr -= ycyl(TAB_HOLE / 2, cx + sx * TAB_DX / 2, Z + sz * TAB_DY / 2, tab_y - 1, tab_y + t + 1, 24)
+    g = poly([(tab_y + t, t), (tab_y + t, Z + 2), (tab_y + t + 22, t)])
+    cr += yz_profile(g, cx - 31, cx - 28) + yz_profile(poly([(tab_y + t, t), (tab_y + t, Z + 6), (tab_y + t + 18, t)]), cx + 28, cx + 31)
+    # passive pivot ear, next to the blade's bolt ear
+    y1 = -EAR_PASSIVE + 0.5
+    ear = xz_profile(hull(rrect(24, t, 0.5, 0, t / 2), circ(7.5, 0, Z)), y1 - 6, y1)
+    ear += xz_profile(poly([(-12, t), (-2, t), (-12, Z - 2)]), y1 - 6, y1) + xz_profile(poly([(12, t), (2, t), (12, Z - 2)]), y1 - 6, y1)
+    ear -= ycyl(M3 / 2, 0, Z, -80, 0, 24)
+    f = base + cr + ear
+    # notches so the blade ears can swing past the base
+    for ya, yb in ((EAR_DRIVE - 1.5, EAR_DRIVE + 7.5), (-EAR_PASSIVE - 7.5, -EAR_PASSIVE + 0.4)):
+        f -= ycyl(HUB_R + 1.5, 0, Z, ya, yb, 48)
+    return f
+
+def dozer_blade():
+    """Flip plate as a bulldozer blade. Printed upside down: bed side = top in use.
+    Pivot axis along x at (y=0, z=PZ). Hazard stripes are the accent, 3 layers deep."""
+    W, L, T = 140.0, 89.0, 3.0
+    blade = ext(rrect(W, L - 6, 6, 0, (L + 6) / 2), T)   # rear edge 6 mm ahead of the hinge: clears lid + servo when flipping
+    blade -= yz_profile(poly([(L - 14, T + 0.01), (L + 1, T + 0.01), (L + 1, 0.9)]), -W, W)   # lip bevel underneath
+    for x in (-22, 22):  # ribs clear of the flip servo body
+        blade += yz_profile(poly([(6, T), (L - 18, T), (L - 18, T + 1.5), (20, T + 6), (6, T + 6)]), x - 1.5, x + 1.5)
+    PZ = HUB_R + 5
+    for x in (-22, 22):  # round off the rib roots so they swing past the flip servo's top corner (14.4 mm from the axis)
+        blade -= M.cylinder(5, 16.0, 16.0, 64).rotate([0, 90, 0]).translate([x - 2.5, 0, PZ])
+    ear = hull(rrect(36, T, 0.5, 18, T / 2), circ(HUB_R, 0, PZ))
+    left = yz_profile(ear, -EAR_PASSIVE - 6, -EAR_PASSIVE)
+    right = yz_profile(ear, EAR_DRIVE, EAR_DRIVE + 6)
+    left -= M.cylinder(20, M3 / 2, M3 / 2, 24).rotate([0, 90, 0]).translate([-EAR_PASSIVE - 10, 0, PZ])
+    right -= horn_cut(6.0).rotate([0, 90, 0]).translate([EAR_DRIVE, 0, PZ])
+    blade += left + right
+    stripes = union([poly([(x, 52), (x + 9, 52), (x + 9 + 24, 80), (x + 24, 80)]) for x in range(-110, 80, 18)])
+    stripes = stripes ^ rrect(W - 16, 28, 3, 0, 66)
+    acc = ext(stripes, 0.6, -0.001)
+    return blade - acc, acc
+
+def clamp_bracket():
+    return servo_bracket(shaft_h=CLAMP_SH, vertical=False, body_back=True)
+
+def tricera_head():
+    """Clamp arm: triceratops head. Swings down to pin opponents on the blade.
+    Frame: hinge at origin, x forward, y up when level. Returns (head, horns+eye white, pupil+beak black)."""
+    T = 8.0
+    frill = circ(21, 0, 10) + union([circ(4.2, 21 * math.cos(math.radians(a)), 10 + 21 * math.sin(math.radians(a))) for a in range(0, 181, 30)])
+    frill = (frill ^ rrect(80, 60, 1, 0, 30)) + circ(HUB_R)
+    face = hull(circ(14, 26, 0), circ(11, 56, -6), circ(7.5, 78, -12))
+    beak = hull(circ(6, 80, -12), circ(2.2, 94, -27))
+    brow = hull(circ(4.8, 40, 9), circ(1.0, 100, 31))
+    nose = hull(circ(4.2, 70, -2), circ(0.9, 79, 13))
+    eye = circ(5.0, 46, 1)
+    pupil = circ(2.3, 47.5, 1.8)
+    spots = union([circ(3.2, 15 * math.cos(math.radians(a)), 10 + 15 * math.sin(math.radians(a))) for a in (35, 90, 145)])
+    white = ext(brow + nose + (eye - pupil) + spots, T)
+    black = ext(pupil + (beak - face), T)
+    head = ext(frill + face + beak + brow + nose, T) - white - black
+    head -= horn_cut(T)
+    return head, white, black
+
+
+# ---------- REX-CAVATOR ----------
+def footprint(x, y, s=1.0):
+    pad = circ(7 * s, x, y)
+    toes = [hull(circ(3.2 * s, x, y), circ(2.2 * s, x + 15 * s * math.cos(math.radians(a)), y + 15 * s * math.sin(math.radians(a)))) for a in (-35, 0, 35)]
+    return pad + union(toes)
+
+def weapon_deck():
+    """Lid of the axe bot with the axe tower built in and windows for the two tiny-arm servos.
+    Frame = bot frame shifted down: x along the bot, y across, z = 0 at the top of the foam walls."""
+    t = 3.0
+    d2 = rrect(178, 152, 6, 89, 0)
+    for s in (1, -1):
+        d2 = d2 - servo_window(SLAP_X - SHAFT_C, s * SLAP_Y)
+    d2 = d2 - footprint(30, 30) - footprint(58, -30) - footprint(86, 30) - circ(6, TOWER_X, -16)
+    deck = ext(d2, t)
+    zc = t + TOWER_SH - SHAFT_C
+    H = zc + 31
+    tw = rrect(36, H, 3, TOWER_X, H / 2) - servo_window(TOWER_X, zc, along_x=False)
+    deck += xz_profile(tw, -4, 0)
+    g = poly([(-4, t), (-4, t + 38), (-28, t)])
+    deck += yz_profile(g, TOWER_X - 18, TOWER_X - 14) + yz_profile(g, TOWER_X + 14, TOWER_X + 18)
+    return deck
+
+def rex_boom():
+    """Axe = excavator boom + T-Rex skull. Hinge at origin, x along the boom, y = top of the skull.
+    Returns (boom, skull + teeth, stripes)."""
+    T, TS = 8.0, 14.0
+    boom2d = hull(circ(HUB_R), circ(8, 50, 9)) + hull(circ(8, 50, 9), circ(9, 94, 3))
+    skull2d = hull(circ(17, 102, 4), circ(13, 124, 1), circ(8.5, 146, -5)) + circ(8.5, 104, 17)
+    teeth = union([poly([(x - 3.2, -9.5), (x + 3.2, -9.5), (x, -20.5)]) for x in range(104, 150, 7)])
+    holes = circ(5.2, 108, 8) + circ(2.2, 145, 0)
+    skull = ext(skull2d + teeth - holes, TS)
+    for x, y in ((116, -3), (131, -3)):
+        skull -= ext(hexagon(10.3, x, y), 6, TS - 6 + 0.01)
+        skull -= cyl(TS + 2, 3.2, x, y, -1)
+    stripes = union([poly([(x, -20), (x + 6, -20), (x + 26, 30), (x + 20, 30)]) for x in range(0, 110, 13)])
+    stripes = stripes ^ (boom2d.offset(-2.2, m.JoinType.Round, 2.0, 16) - circ(HUB_R + 3) - skull2d.offset(1, m.JoinType.Round, 2.0, 16))
+    acc = ext(stripes, 0.6, -0.001)
+    boom = ext(boom2d, T) - skull - acc
+    boom -= horn_cut(T)
+    return boom, skull, acc
+
+def rex_jaw():
+    """Lower jaw (the anvil). Upper teeth row is the accent. Printed standing on its back wall."""
+    W, L, H, t = 140.0, 56.0, 26.0, 3.0
+    outer = poly([(0, 0), (L, 0), (0, H)])
+    ang = math.atan2(H, L)
+    d = t / math.cos(ang)
+    inner = poly([(t, -1), ((H - d + 1) * L / H, -1), (t, H - H * t / L - d)])
+    shell = yz_profile(outer - inner, -W / 2, W / 2)
+    for x in (-W / 2 + 1.5, -24, 24, W / 2 - 1.5):
+        shell += yz_profile(outer - poly([(t, -1), (L * 0.7, -1), (t, H * 0.3)]), x - 1.5, x + 1.5)
+    shell += box(-W / 2, -0.01, 0, W / 2, t, H)
+    for x in (-50, 0, 50):
+        shell -= M.cylinder(10, 1.6, 1.6, 16).rotate([-90, 0, 0]).translate([x, -1, H / 2])
+    teeth = union([xz_profile(poly([(x - 7, H - 5), (x + 7, H - 5), (x, H + 11)]), 0, 9) for x in range(-60, 61, 20)])
+    shell -= teeth
+    rot = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0]], float)   # back wall onto the bed
+    return shell.transform(rot), teeth.transform(rot)
+
+def tiny_arm(mirror=False):
+    """Tiny T-Rex arm on a shaft-up servo. Claws are the accent."""
+    T = 6.0
+    arm2d = hull(circ(HUB_R), circ(5.5, 50, 6)) + hull(circ(5.5, 50, 6), circ(5, 68, 19)) + circ(7, 70, 21)
+    claws = hull(circ(2.4, 72, 26), circ(0.8, 84, 33)) + hull(circ(2.4, 75, 18), circ(0.8, 88, 18))
+    arm = ext(arm2d, T) - ext(claws, T)
+    arm -= horn_cut(T)
+    cl = ext(claws, T)
+    if mirror:
+        arm, cl = arm.mirror([0, 1, 0]), cl.mirror([0, 1, 0])
+    return arm, cl
+
+def rex_tail():
+    """Dino tail, glued to the rear wall. Its tip is the rear skid.
+    Frame: x = distance behind the rear wall, y = height above the floor, z = across (16 thick)."""
+    T = 16.0
+    body = rrect(6, 40, 1, 3, 38) + hull(circ(13, 14, 40), circ(10, 44, 27)) + hull(circ(10, 44, 27), circ(6, 74, 12)) + hull(circ(6, 74, 12), circ(3.6, 92, 3.6))
+    spikes = union([poly([(x - w, y - 2), (x + w, y - 2), (x + w * 0.4, y + h)]) for x, y, w, h in
+                    ((14, 51, 6, 10), (30, 44, 5.5, 9), (46, 35, 5, 8), (61, 26, 4, 7), (75, 17, 3.5, 6))])
+    tail = ext(body, T) - ext(spikes, T)
+    return tail, ext(spikes, T)
+
+
+if __name__ == "__main__":
+    save("drive_pod", drive_pod())
+    save("wheel_adapter", wheel_adapter())
+    # TRICERA-DOZER
+    save("hinge_frame", hinge_frame())
+    b, s = dozer_blade(); save("dozer_blade", b); save("dozer_blade_stripes_accent", s)
+    save("clamp_bracket", clamp_bracket())
+    h, w, k = tricera_head(); save("tricera_head", h); save("tricera_head_white_accent", w); save("tricera_head_black_accent", k)
+    # REX-CAVATOR
+    save("weapon_deck", weapon_deck())
+    b, sk, st = rex_boom(); save("rex_boom", b); save("rex_boom_skull_accent", sk); save("rex_boom_stripes_accent", st)
+    j, t = rex_jaw(); save("rex_jaw", j); save("rex_jaw_teeth_accent", t)
+    for side, mir in (("left", False), ("right", True)):
+        a, c = tiny_arm(mir); save(f"tiny_arm_{side}", a); save(f"tiny_arm_{side}_claws_accent", c)
+    tl, sp = rex_tail(); save("rex_tail", tl); save("rex_tail_spikes_accent", sp)
