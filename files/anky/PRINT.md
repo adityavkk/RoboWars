@@ -7,15 +7,15 @@ Every STL here is already on the bed in its print orientation and was re-checked
 
 | # | file | filament | qty | orientation | bbox mm (x y z) | g (each) | est. time (all qty) |
 |---|---|---|---|---|---|---|---|
-| 1 | `A_armor.stl` | RED | 1 | as exported: flat underside on the bed, dome up. No supports. | 190 x 190 x 48 | 154.7 | 10.3 h |
+| 1 | `A_armor.stl` | RED | 1 | as exported: flat underside on the bed, dome up. No supports. | 190 x 190 x 48 | 154.2 | 10.3 h |
 | 2 | `A_tail.stl` | RED | 1 | as exported: on its side, hazard-band face down, horn pocket up. | 144 x 143 x 12 | 34.5 | 2.9 h |
 | 3 | `A_claw_L.stl` | GREEN | 1 | as exported: flat, horn pocket up. | 69 x 69 x 10 | 11.0 | 0.9 h |
 | 4 | `A_claw_R.stl` | GREEN | 1 | as exported: flat, horn pocket up (mirror of L). | 70 x 68 x 10 | 11.0 | 0.9 h |
-| 5 | `drive_pod.stl` | BLACK | 1 | as exported (v2 part; tab holes now 2.2 mm pilots). | 64 x 142 x 28 | 16.5 | 1.4 h |
-| 6 | `wheel_adapter.stl` | BLACK | 2 | as exported: horn pocket down (tolerant pocket, screw slots). | 30 x 30 x 15 | 2.0 | 0.3 h |
+| 5 | `drive_pod.stl` | BLACK | 1 | as exported (v2 part; tab holes now 2.2 mm pilots). | 64 x 140 x 28 | 15.9 | 1.3 h |
+| 6 | `wheel_adapter.stl` | BLACK | 2 | as exported: horn pocket down (tolerant pocket, screw slots). | 30 x 30 x 15 | 1.9 | 0.3 h |
 | 7 | `skid_button_H35.stl` | BLACK | 2 | as exported: flange down. 1 rim notch = ANKY (3.5 mm). | 24 x 24 x 4 | 0.5 | 0.1 h |
 
-Total: 233 g of filament, about 17 h of printing (rule of thumb: 15 g/h for the armor, 12 g/h for small parts; Orca's estimate wins).
+Total: 231 g of filament, about 17 h of printing (rule of thumb: 15 g/h for the armor, 12 g/h for small parts; Orca's estimate wins).
 
 Plates (one color each, no swaps):
 
