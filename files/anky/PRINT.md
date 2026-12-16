@@ -34,7 +34,7 @@ Plates (one color each, no swaps):
 - **Tail and claws:** 4 walls, 40 % gyroid. These are the weapons; make them stiff.
 - **Drive pod and adapters:** v2 settings.
 - **Horn pockets are tolerant:** 25.6 mm bore with 6 crush ribs (fits a 24 to 25.5 mm disc) and 8 radial screw slots from 7 to 9.5 mm radius. No measuring needed before printing. Check a horn in `horn_gauge.stl` (plate 01) first.
-- **Skid buttons:** 2x `skid_button_H35` glued flange-down under the floor at x 128, y +-50 (the front corners).
+- **Skid buttons:** 2x `skid_button_H35` glued under the floor (flat side to the foam, dome down) at x 128, y +-50 (the front corners).
 
 ## Optional multicolor (accent split in `multicolor/`)
 

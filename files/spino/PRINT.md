@@ -45,7 +45,7 @@ The wheel adapter's horn pocket is on the bed side, so its roof is a short bridg
 ## Hardware
 - 1x M3 x 20 bolt and nylock nut for the lower-jaw pivot (16 mm also works): in from the outside through the jaw's outer ear, then the hinge frame's pivot ear, nut on the inside. This is on the bot's RIGHT side. The DS3218 horn goes in the inner ear next to the servo, on the bot's left.
 - M2 self-tapping screws, bought separately (servo bags usually hold only tab screws and one center screw): 4 into each horn pocket's slots, each long enough to pass through the part and about 2 mm into the disc (about 8 mm on the jaw, 14 mm on the head, 6 mm on the wheel adapters) (all 4 on the DS3218 jaw, at least 2 opposite ones elsewhere), plus the horn center screws. The tab screws self-tap into the 2.2 mm pilots on the drive pod, hinge frame and clamp bracket; drill out to 2.4 mm only if one is too tight.
-- 2 skid buttons: glue them flange-down under the floor at the front corners (x 176, y +-50 from the rear wall and centerline). They sit 1 mm off the floor at rest and take the nose load during a lift.
+- 2 skid buttons: glue them under the floor, flat side to the foam and dome down, at the front corners (x 176, y +-50 from the rear wall and centerline). They sit 1 mm off the floor at rest and take the nose load during a lift.
 - Hot glue: 2 sail tabs and the full-length glue pad on the lid, the hinge frame, the drive pod and the clamp bracket.
 - 2 full-length craft sticks under the hinge frame, running fore-aft (about x 64 to 178): one under the cradle foot, one under the bolt ear. Glue the full length.
 
