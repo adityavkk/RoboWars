@@ -1,43 +1,60 @@
 # Print the last parts on the Creator 5 Pro
 
-This folder has everything for the prints that are left: ANKY's claws, SPINO's head, SPINO's flipper (its lower jaw), and a new black and white body for ANKY. The printer needs only the four `.gcode.3mf` files. The parts are black, and the white teeth, spike tips, eyes and stripes are printed in.
+This folder has the last six prints for the two robots. Open the `.3mf` files in your slicer. The black and white pieces are already separate in each file, so you choose the spool for each color and don't have to paint anything. The numbers show what to print first.
 
-| Order | File to print | Part | Slicer time | Black PLA | White PLA |
+| Order | File | Why it has this place | Time | Black PLA | White PLA |
 |---|---|---|---|---|---|
-| 1 | [1_anky_claws_BLACK_WHITE.gcode.3mf](https://github.com/adityavkk/RoboWars/raw/main/files/creator_5_pro/1_anky_claws_BLACK_WHITE.gcode.3mf) | both ANKY claws | 1 h 22 min | 30 g | 2 g |
-| 2 | [2_spino_head_BLACK_WHITE.gcode.3mf](https://github.com/adityavkk/RoboWars/raw/main/files/creator_5_pro/2_spino_head_BLACK_WHITE.gcode.3mf) | SPINO head | 1 h 31 min | 36 g | 2 g |
-| 3 | [3_spino_flipper_BLACK_WHITE.gcode.3mf](https://github.com/adityavkk/RoboWars/raw/main/files/creator_5_pro/3_spino_flipper_BLACK_WHITE.gcode.3mf) | SPINO flipper | 2 h 28 min | 82 g | 2 g |
-| 4 | [4_anky_body_BLACK_WHITE.gcode.3mf](https://github.com/adityavkk/RoboWars/raw/main/files/creator_5_pro/4_anky_body_BLACK_WHITE.gcode.3mf) | ANKY body, which replaces the green one | 6 h 50 min | 179 g | 14 g |
+| 1 | [1_spino_flipper.3mf](https://github.com/adityavkk/RoboWars/raw/main/files/creator_5_pro/1_spino_flipper.3mf) | SPINO has no lower jaw yet, and the lower jaw is its main weapon. | 2 h 20 min | 82 g | 2 g |
+| 2 | [2_spino_head.3mf](https://github.com/adityavkk/RoboWars/raw/main/files/creator_5_pro/2_spino_head.3mf) | SPINO has no head yet, so it can't bite. | 1 h 40 min | 36 g | 2 g |
+| 3 | [3_anky_claws.3mf](https://github.com/adityavkk/RoboWars/raw/main/files/creator_5_pro/3_anky_claws.3mf) | ANKY has no claws yet, but it can already fight with its tail. | 1 h 30 min | 30 g | 2 g |
+| 4 | [4_spino_sail.3mf](https://github.com/adityavkk/RoboWars/raw/main/files/creator_5_pro/4_spino_sail.3mf) | The printed sail works, but its white dots fall off. In this file each dot sits on a wide black base. | 1 h 40 min | 41 g | 10 g |
+| 5 | [5_anky_tail.3mf](https://github.com/adityavkk/RoboWars/raw/main/files/creator_5_pro/5_anky_tail.3mf) | The printed tail works. This one only changes the colors. | 2 h | 37 g | 9 g |
+| 6 | [6_anky_body.3mf](https://github.com/adityavkk/RoboWars/raw/main/files/creator_5_pro/6_anky_body.3mf) | The green body works. This one only changes the colors, and it takes the longest. | 7 h | 180 g | 13 g |
 
-Allow about 25% more time than the table says. Print the body last, because the green body still works and the other parts are missing.
+The times are from Flash Studio with its standard profile for this printer. Allow about 25% more. If you want to start with the easiest print, print the claws first.
+
+## Open a file in Flash Studio
+
+1. Download the `.3mf` file and drag it into Flash Studio.
+2. If Flash Studio asks how to open the file, choose **Open as project**. If a message says that it is loading geometry data only, press **OK**. Your printer, filament and process profiles stay as they are.
+3. In the object list, open the arrow next to the part. You see one row named BLACK and one row named WHITE. The number on each row is the filament slot. The files use slot 3 for black and slot 2 for white. To use another spool, click the number and choose a different slot.
+4. Press **Slice plate** and check the preview. You should see both colors. On the flipper, you should also see supports under the two round ears.
+5. Press **Print**.
+
+Don't choose **Import geometry only**. It keeps the colors, but it removes the settings in the next section.
+
+These files were sliced and checked in Flash Studio, but they haven't been printed yet. Watch the first layer. Stop the print if an edge lifts, if plastic curls up, or if a head hits the part.
+
+## Settings that come with each part
+
+Each part brings the settings it needs to be strong. Everything else comes from your own profile. Use 0.2 mm layers.
+
+| Part | Walls | Infill | Other settings |
+|---|---|---|---|
+| Flipper | 4 | 100% | 8 mm brim, supports under the ears, and 0.15 mm layers in the lower part |
+| Head | 4 | 25% gyroid | 6 mm brim |
+| Claws | 4 | 40% gyroid | 8 mm brim |
+| Sail | 4 | 100% | 6 mm brim |
+| Tail | 4 | 40% gyroid | 8 mm brim |
+| Body | 4 | 10% lightning, and 40% gyroid around the three servo pockets | small brim at the corners |
+
+## Before the first print
+
+1. Wash the build plate with dish soap, dry it, and put it in the printer.
+2. Run **Control > Calibrate > Leveling**.
+3. Take the build plate out, and then run **Control > Calibrate > Extruder Offset Calibration**. This lines up the heads, so that the two colors meet. It takes 15 to 20 minutes. Put the plate back when it's finished.
+4. Open the front door and take the top cover off, because PLA needs cool air.
+
+## After a print
+
+1. Let the plate cool. Take the plate out, and bend it to release the part.
+2. Cut off the thin brim around the part, and throw away the small block printed next to it.
+3. On the flipper, snap off the two support blocks under the round ears.
+4. On the body, a thin skin covers the screw holes in the two claw pockets. Push the screws through the skin.
+
+## Other files in this folder
+
+- `already_sliced` has the same six parts ready to print from a USB stick, without a slicer. On the printer, match white to white and black to black.
+- `stl_one_color` has one STL file for each print. An STL file can't hold colors or separate pieces, so a part made from it comes out in one color.
 
 Don't print these parts from the other folders in this repo. Those files were sliced for the old printer, and the lower jaw there doesn't have the new ribs that make the flipper stronger.
-
-## Set up the printer once
-
-1. Copy the four files to a USB stick formatted as FAT32. Don't put them in a folder on the stick.
-2. Load white PLA in head 1 and black PLA in head 2. On the **Filament** screen, set the type of both to PLA and set their colors.
-3. Wash the build plate with dish soap, dry it, and put it in the printer.
-4. Run **Control > Calibrate > Leveling**.
-5. Take the build plate out, and then run **Control > Calibrate > Extruder Offset Calibration**. The calibration takes 15 to 20 minutes. Put the plate back when it's finished.
-6. Open the front door and take the top cover off, because PLA needs cool air. If the printer complains about the door, close the door and leave the top cover off.
-
-## Print each file
-
-1. Choose **Print File > USB**, pick the file, and press **Next**.
-2. Match white to white and black to black, and then press **Print**.
-3. Watch the first layer, because these files have been checked in simulation but not printed yet. Stop the print if an edge lifts, if plastic curls up, or if a head hits the part.
-4. When the print is done, let the plate cool. Take the plate out, and bend it to release the part.
-5. Cut off the thin brim around the part, and throw away the small block printed next to it. On the flipper, also snap off the two support blocks under the round ears.
-6. On the body, a thin skin covers the screw holes in the two claw pockets. Push the screws through the skin.
-
-## Slice a part again only if you have to
-
-The `stl` folder has one STL file for each print. An STL file can't hold colors, so a part sliced from it comes out in one color. To get black and white, print the `.gcode.3mf` files.
-
-Use 0.2 mm layers and 4 walls for every part, plus these settings:
-
-- Claws: 40% gyroid infill and an 8 mm brim.
-- Head: 25% gyroid infill and a 6 mm brim.
-- Flipper: 100% infill, an 8 mm brim, and supports under the two round ears.
-- Body: 10% lightning infill, with 40% gyroid infill around the three servo pockets.
