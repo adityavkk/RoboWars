@@ -1,0 +1,1 @@
+{"name":"robot-garage","private":true,"scripts":{"test":"node test.mjs"},"devDependencies":{"playwright-core":"1.66.1"}}

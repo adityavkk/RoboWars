@@ -1,12 +1,9 @@
 # RoboWars
 
-Two foam-board dinosaur battle bots, ANKY-WRECKER and SPINO-SNAPPER: hobby servos, a FlySky radio, AA NiMH power and 3D-printed weapons.
+A collection of small robotics projects, games and workshop experiments for learning how machines work.
 
-**Guide:** https://adityavkk.github.io/RoboWars/
+**Development is paused.** We plan to revisit the project later. The prototypes are here for reference, and the physical designs still need testing.
 
-- `index.html`: the build guide, with videos, a 3D part viewer, cut lists, wiring and radio setup.
-- [`docs/parts-list.md`](docs/parts-list.md): every printed part, with what's done, what's left to print and what to reprint.
-- [`files/creator_5_pro/`](files/creator_5_pro): the last six prints for the Flashforge Creator 5 Pro, numbered in the order to print them. The black and white pieces are separate in each file, so you can choose the colors in your slicer.
-- `files/`: STL files for each bot (with print sheets) and sliced project files (`.3mf`) for the Flashforge AD5X.
-
-Work in progress: the mechanics are being re-checked and the parts will change.
+- [Robot Garage](https://adityavkk.github.io/RoboWars/robot-lab/) · Try the browser game or open [the local copy](robot-lab/index.html) offline.
+- [Workshop notes](robot-lab/plan.md) · [Research brief](robot-lab/Robot-Garage-Research.pdf) · [Team worksheet](robot-lab/team-sheet.pdf)
+- [Original build guide](https://adityavkk.github.io/RoboWars/) · [Print files](files/) · [Prototype fit notes](files/anky/experimental/README.md)
